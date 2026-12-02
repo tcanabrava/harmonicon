@@ -110,7 +110,10 @@ impl Plugin for MenuPlugin {
             // cost line is filled in on whichever frame it resolves.
             .add_systems(
                 Update,
-                (pages::harp_check::spawn_track_picker, pages::harp_check::refresh_harp_cost)
+                // Refresh may replace the page when an async chart arrives.
+                // Build the picker against the replacement's slot.
+                (pages::harp_check::refresh_harp_cost, pages::harp_check::spawn_track_picker)
+                    .chain()
                     .run_if(in_state(MenuPage::HarpCheck)),
             )
             .add_systems(
