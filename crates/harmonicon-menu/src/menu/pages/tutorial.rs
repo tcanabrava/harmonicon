@@ -292,6 +292,11 @@ fn skip_tutorial_tour(
     }
 }
 
+fn tour_step_available(target: &TourTarget, fixed: Option<InstrumentKind>) -> bool {
+    fixed.is_none_or(|kind| kind == InstrumentKind::Harmonica)
+        || !matches!(target, TourTarget::BendingTrainer | TourTarget::Page(MenuPage::JamGenerate))
+}
+
 /// Ticks the active step's timer and, once it finishes, either advances to
 /// the next step or ends the tour.
 pub(crate) fn advance_tutorial_tour(
@@ -315,9 +320,13 @@ pub(crate) fn advance_tutorial_tour(
     if !tour.timer.is_finished() {
         return;
     }
-    let next_step = tour.step + 1;
-    match TOUR_STEPS.get(next_step) {
-        Some((target, .., seconds)) => {
+    let next = TOUR_STEPS
+        .iter()
+        .enumerate()
+        .skip(tour.step + 1)
+        .find(|(_, (target, ..))| tour_step_available(target, mine.fixed_instrument));
+    match next {
+        Some((next_step, (target, .., seconds))) => {
             tour.step = next_step;
             tour.timer = Timer::from_seconds(*seconds, TimerMode::Once);
             enter_tour_target(
@@ -367,9 +376,14 @@ pub(crate) fn sync_tutorial_overlay(
         } else {
             body_key
         };
+    let available_steps = TOUR_STEPS
+        .iter()
+        .enumerate()
+        .filter(|(_, (target, ..))| tour_step_available(target, mine.fixed_instrument));
+    let current = available_steps.clone().take_while(|(step, _)| *step <= tour.step).count();
     let step_text = String::from(loc.msg_args(
         "tutorial-step",
-        &[("n", (tour.step + 1).to_string()), ("total", TOUR_STEPS.len().to_string())],
+        &[("n", current.to_string()), ("total", available_steps.count().to_string())],
     ));
 
     commands

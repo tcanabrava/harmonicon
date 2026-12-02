@@ -7,10 +7,46 @@ Icon=io.github.tcanabrava.harmonicon
 Terminal=false
 Categories=Game;ArcadeGame;
 Keywords=harmonica;rhythm;music;blues;
-Actions=Harmonica;
+Actions=Harmonica;Guitar;Bass;Cavaquinho;Piano;Flute;Clarinet;Violin;Viola;Voice;
 
 [Desktop Action Harmonica]
 Name=Harmonicon for Harmonica
 Name[es]=Harmonicon para armónica
 Name[pt_BR]=Harmonicon para harmônica
 Exec=harmonicon --harmonica
+
+[Desktop Action Guitar]
+Name=Harmonicon for Guitar
+Exec=harmonicon --instrument guitar
+
+[Desktop Action Bass]
+Name=Harmonicon for Bass
+Exec=harmonicon --instrument bass
+
+[Desktop Action Cavaquinho]
+Name=Harmonicon for Cavaquinho
+Exec=harmonicon --instrument cavaquinho
+
+[Desktop Action Piano]
+Name=Harmonicon for Piano
+Exec=harmonicon --instrument piano
+
+[Desktop Action Flute]
+Name=Harmonicon for Flute
+Exec=harmonicon --instrument flute
+
+[Desktop Action Clarinet]
+Name=Harmonicon for Clarinet
+Exec=harmonicon --instrument clarinet
+
+[Desktop Action Violin]
+Name=Harmonicon for Violin
+Exec=harmonicon --instrument violin
+
+[Desktop Action Viola]
+Name=Harmonicon for Viola
+Exec=harmonicon --instrument viola
+
+[Desktop Action Voice]
+Name=Harmonicon for Voice
+Exec=harmonicon --instrument voice

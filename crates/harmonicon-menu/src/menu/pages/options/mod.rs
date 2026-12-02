@@ -218,18 +218,13 @@ fn setup_options_menu(
         ui_scale.0,
     );
     spawn_right_column(&mut commands, right_layout, &loc);
-    // Harmonica setup lives in the song check and trainer.
-    if my_instruments.fixed_instrument
-        != Some(harmonicon_core::instrument::InstrumentKind::Harmonica)
-    {
-        instruments::spawn_my_instruments(
-            &mut commands,
-            right_layout,
-            page_root,
-            &loc,
-            &my_instruments,
-        );
-    }
+    instruments::spawn_my_instruments(
+        &mut commands,
+        right_layout,
+        page_root,
+        &loc,
+        &my_instruments,
+    );
 }
 
 fn spawn_left_column(

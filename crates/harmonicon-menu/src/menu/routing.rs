@@ -363,18 +363,20 @@ mod tests {
     fn a_fixed_instrument_routes_directly_to_welcome_or_main() {
         use harmonicon_core::instrument::InstrumentKind;
 
-        for (first_run, expected) in [(true, MenuPage::Welcome), (false, MenuPage::Main)] {
-            let mut app = routing_app_with_instruments(
-                first_run,
-                false,
-                MyInstruments {
-                    active: Some(InstrumentKind::Guitar),
-                    fixed_instrument: Some(InstrumentKind::Harmonica),
-                    ..default()
-                },
-            );
-            app.update();
-            assert_eq!(current_page(&app), expected);
+        for kind in InstrumentKind::ALL {
+            for (first_run, expected) in [(true, MenuPage::Welcome), (false, MenuPage::Main)] {
+                let mut app = routing_app_with_instruments(
+                    first_run,
+                    false,
+                    MyInstruments {
+                        active: Some(InstrumentKind::Guitar),
+                        fixed_instrument: Some(kind),
+                        ..default()
+                    },
+                );
+                app.update();
+                assert_eq!(current_page(&app), expected, "{kind:?}");
+            }
         }
     }
 

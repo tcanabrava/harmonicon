@@ -99,9 +99,10 @@ cargo run -- --harmonica
 cargo run --release
 ```
 
-Harmonicon for Harmonica opens directly in harmonica mode and shares settings
-and progress with the full app. Use `harmonicon --harmonica` with an installed
-binary or select **Harmonicon for Harmonica** in the Flatpak launcher's actions.
+Use `cargo run --release -- --instrument violin` to open a single-instrument edition.
+The available names are `harmonica`, `guitar`, `bass`, `cavaquinho`, `piano`,
+`flute`, `clarinet`, `violin`, `viola`, and `voice`. The Flatpak launcher offers an
+action for each edition. All editions share settings and progress with the full app.
 
 The dev profile builds your code at `opt-level = 1` while compiling all
 dependencies at `opt-level = 3`, so debug builds are already playable.

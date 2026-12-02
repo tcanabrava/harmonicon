@@ -12,6 +12,7 @@
 
 use bevy::prelude::*;
 
+use harmonicon_core::instrument::InstrumentKind;
 use harmonicon_core::instrument::flute::FootJoint;
 use harmonicon_core::instrument::guitar::TUNINGS;
 use harmonicon_core::instrument::voice::VoiceType;
@@ -89,6 +90,18 @@ pub(super) fn spawn_my_instruments(
     loc: &Localization,
     mine: &MyInstruments,
 ) {
+    let shows = |kind| mine.fixed_instrument.is_none_or(|fixed| fixed == kind);
+    let supported = [
+        InstrumentKind::Guitar,
+        InstrumentKind::Bass,
+        InstrumentKind::Cavaquinho,
+        InstrumentKind::Flute,
+        InstrumentKind::Clarinet,
+        InstrumentKind::Voice,
+    ];
+    if !supported.into_iter().any(shows) {
+        return;
+    }
     let heading = commands
         .spawn_empty()
         .apply_scene(bsn! {
@@ -101,23 +114,28 @@ pub(super) fn spawn_my_instruments(
         .id();
     commands.entity(parent).add_child(heading);
 
-    let tunings = tuning_options(loc);
-    combobox::spawn_combobox(
-        commands,
-        parent,
-        page_root,
-        &loc.msg("options-guitar-tuning"),
-        &tunings,
-        &tunings[tuning_index(mine.guitar_tuning.as_deref())],
-        |ev: On<combobox::ComboboxSelect>, mut mine: ResMut<MyInstruments>| {
-            mine.guitar_tuning = tuning_from_index(ev.index);
-        },
-    );
+    if shows(InstrumentKind::Guitar) {
+        let tunings = tuning_options(loc);
+        combobox::spawn_combobox(
+            commands,
+            parent,
+            page_root,
+            &loc.msg("options-guitar-tuning"),
+            &tunings,
+            &tunings[tuning_index(mine.guitar_tuning.as_deref())],
+            |ev: On<combobox::ComboboxSelect>, mut mine: ResMut<MyInstruments>| {
+                mine.guitar_tuning = tuning_from_index(ev.index);
+            },
+        );
+    }
 
     for kind in [
         harmonicon_core::instrument::fretted_strings::FrettedKind::Bass,
         harmonicon_core::instrument::fretted_strings::FrettedKind::Cavaquinho,
     ] {
+        if !shows(kind.instrument_kind()) {
+            continue;
+        }
         let setup = kind.default_setup();
         let presets = setup.tuning_presets();
         let options: Vec<_> = std::iter::once(follow_chart(loc))
@@ -148,86 +166,96 @@ pub(super) fn spawn_my_instruments(
             },
         );
     }
-    let capos = capo_options(follow_chart(loc), loc);
-    combobox::spawn_combobox(
-        commands,
-        parent,
-        page_root,
-        &loc.msg("options-guitar-capo"),
-        &capos,
-        &capos[capo_index(mine.guitar_capo)],
-        |ev: On<combobox::ComboboxSelect>, mut mine: ResMut<MyInstruments>| {
-            mine.guitar_capo = capo_from_index(ev.index);
-        },
-    );
+    if shows(InstrumentKind::Guitar) {
+        let capos = capo_options(follow_chart(loc), loc);
+        combobox::spawn_combobox(
+            commands,
+            parent,
+            page_root,
+            &loc.msg("options-guitar-capo"),
+            &capos,
+            &capos[capo_index(mine.guitar_capo)],
+            |ev: On<combobox::ComboboxSelect>, mut mine: ResMut<MyInstruments>| {
+                mine.guitar_capo = capo_from_index(ev.index);
+            },
+        );
+    }
 
-    let feet = foot_options(loc);
-    combobox::spawn_combobox(
-        commands,
-        parent,
-        page_root,
-        &loc.msg("options-flute-foot"),
-        &feet,
-        &feet[foot_index(mine.flute_foot)],
-        |ev: On<combobox::ComboboxSelect>, mut mine: ResMut<MyInstruments>| {
-            mine.flute_foot = foot_from_index(ev.index);
-        },
-    );
+    if shows(InstrumentKind::Flute) {
+        let feet = foot_options(loc);
+        combobox::spawn_combobox(
+            commands,
+            parent,
+            page_root,
+            &loc.msg("options-flute-foot"),
+            &feet,
+            &feet[foot_index(mine.flute_foot)],
+            |ev: On<combobox::ComboboxSelect>, mut mine: ResMut<MyInstruments>| {
+                mine.flute_foot = foot_from_index(ev.index);
+            },
+        );
+    }
 
-    let clarinets = vec![
-        loc.msg("clarinet-as-written").to_string(),
-        loc.msg("clarinet-bb").to_string(),
-        loc.msg("clarinet-a").to_string(),
-    ];
-    let index = match mine.clarinet_key {
-        None => 0,
-        Some(harmonicon_core::instrument::clarinet::ClarinetKey::Bb) => 1,
-        Some(_) => 2,
-    };
-    combobox::spawn_combobox(
-        commands,
-        parent,
-        page_root,
-        &loc.msg("clarinet-setup"),
-        &clarinets,
-        &clarinets[index],
-        |ev: On<combobox::ComboboxSelect>, mut mine: ResMut<MyInstruments>| {
-            mine.clarinet_key = match ev.index {
-                1 => Some(harmonicon_core::instrument::clarinet::ClarinetKey::Bb),
-                2 => Some(harmonicon_core::instrument::clarinet::ClarinetKey::A),
-                _ => None,
-            };
-        },
-    );
+    if shows(InstrumentKind::Clarinet) {
+        let clarinets = vec![
+            loc.msg("clarinet-as-written").to_string(),
+            loc.msg("clarinet-bb").to_string(),
+            loc.msg("clarinet-a").to_string(),
+        ];
+        let index = match mine.clarinet_key {
+            None => 0,
+            Some(harmonicon_core::instrument::clarinet::ClarinetKey::Bb) => 1,
+            Some(_) => 2,
+        };
+        combobox::spawn_combobox(
+            commands,
+            parent,
+            page_root,
+            &loc.msg("clarinet-setup"),
+            &clarinets,
+            &clarinets[index],
+            |ev: On<combobox::ComboboxSelect>, mut mine: ResMut<MyInstruments>| {
+                mine.clarinet_key = match ev.index {
+                    1 => Some(harmonicon_core::instrument::clarinet::ClarinetKey::Bb),
+                    2 => Some(harmonicon_core::instrument::clarinet::ClarinetKey::A),
+                    _ => None,
+                };
+            },
+        );
+    }
 
-    let voices = voice_options(loc);
-    combobox::spawn_combobox(
-        commands,
-        parent,
-        page_root,
-        &loc.msg("options-voice-type"),
-        &voices,
-        &voices[voice_index(mine.voice_type)],
-        |ev: On<combobox::ComboboxSelect>, mut mine: ResMut<MyInstruments>| {
-            mine.voice_type = voice_from_index(ev.index);
-        },
-    );
+    if shows(InstrumentKind::Voice) {
+        let voices = voice_options(loc);
+        combobox::spawn_combobox(
+            commands,
+            parent,
+            page_root,
+            &loc.msg("options-voice-type"),
+            &voices,
+            &voices[voice_index(mine.voice_type)],
+            |ev: On<combobox::ComboboxSelect>, mut mine: ResMut<MyInstruments>| {
+                mine.voice_type = voice_from_index(ev.index);
+            },
+        );
+    }
 
-    let views = view_options(loc);
-    let current = VIEWS.iter().position(|v| *v == mine.flute_view).unwrap_or(0);
-    combobox::spawn_combobox(
-        commands,
-        parent,
-        page_root,
-        &loc.msg("options-flute-view"),
-        &views,
-        &views[current],
-        |ev: On<combobox::ComboboxSelect>, mut mine: ResMut<MyInstruments>| {
-            if let Some(view) = VIEWS.get(ev.index) {
-                mine.flute_view = *view;
-            }
-        },
-    );
+    if shows(InstrumentKind::Flute) {
+        let views = view_options(loc);
+        let current = VIEWS.iter().position(|v| *v == mine.flute_view).unwrap_or(0);
+        combobox::spawn_combobox(
+            commands,
+            parent,
+            page_root,
+            &loc.msg("options-flute-view"),
+            &views,
+            &views[current],
+            |ev: On<combobox::ComboboxSelect>, mut mine: ResMut<MyInstruments>| {
+                if let Some(view) = VIEWS.get(ev.index) {
+                    mine.flute_view = *view;
+                }
+            },
+        );
+    }
 }
 
 /// "As each song is written", then each voice type with its range.

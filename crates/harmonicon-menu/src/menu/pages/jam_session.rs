@@ -9,8 +9,10 @@ use bevy::ui_widgets::Activate;
 use harmonicon_app::app::{GameplayMode, JamPositionCycle, JamProgression, JamScale};
 use harmonicon_core::chart::Scale;
 use harmonicon_core::harmonica::Progression;
+use harmonicon_core::instrument::InstrumentKind;
 use harmonicon_jam::jam::backing::{Genre, JamGenre};
 use harmonicon_platform::localization::{Localization, LocalizationExt};
+use harmonicon_platform::settings::MyInstruments;
 use harmonicon_platform::theme::LoadedTheme;
 
 use crate::menu::routing::MenuPage;
@@ -21,6 +23,7 @@ pub(crate) fn setup_jam_session_menu(
 
     theme: Res<LoadedTheme>,
     loc: Res<Localization>,
+    mine: Res<MyInstruments>,
 ) {
     let (root, header, _page_root) =
         spawn_menu_root(&mut commands, &loc.msg("jam-session"), None, &theme);
@@ -44,12 +47,16 @@ pub(crate) fn setup_jam_session_menu(
             page.set(MenuPage::ArtistList);
         },
     );
-    spawn_button(
-        &mut commands,
-        root,
-        &loc.msg("jam-generate"),
-        |_: On<Activate>, mut page: ResMut<NextState<MenuPage>>| page.set(MenuPage::JamGenerate),
-    );
+    if mine.fixed_instrument.is_none_or(|kind| kind == InstrumentKind::Harmonica) {
+        spawn_button(
+            &mut commands,
+            root,
+            &loc.msg("jam-generate"),
+            |_: On<Activate>, mut page: ResMut<NextState<MenuPage>>| {
+                page.set(MenuPage::JamGenerate)
+            },
+        );
+    }
     spawn_back_button(
         &mut commands,
         header,
