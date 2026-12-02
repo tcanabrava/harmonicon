@@ -3,6 +3,7 @@
 # Mantén las claves sincronizadas con assets/locales/en-US/main/ui.ftl.
 
 app-title = Harmonicon
+app-title-instrument = Harmonicon para {$instrument}
 
 # Menú principal
 menu-play = Jugar
@@ -408,6 +409,7 @@ editor-save-warning = ‼ Guardado con avisos: {$detail}
 editor-save-failed = ✗ Error al guardar: {$detail}
 editor-load-success = ✓ Cargado: {$path}
 editor-load-failed = ✗ Error al cargar: {$detail}
+editor-load-instrument-restricted = Esta edición solo abre archivos de {$instrument}.
 editor-midi-import-success = ✓ Se importaron {$count} notas MIDI para armónica en {$key}
 editor-midi-import-warning = ‼ Se importaron {$count} notas MIDI para armónica en {$key} — {$approximated} aproximadas, {$mixed} acordes con respiración mixta, {$duplicate} acordes con agujero duplicado
 editor-midi-import-failed = ✗ Error al importar MIDI: {$detail}
@@ -783,6 +785,7 @@ tutorial-step = Paso {$n} de {$total}
 tutorial-skip = Saltar Tutorial
 tutorial-title-main = Menú Principal
 tutorial-body-main = Tu base — cambia de instrumento, ve a Jugar, abre Opciones o encuentra Ayuda desde aquí.
+tutorial-body-main-fixed-instrument = En Jugar encontrarás canciones y lecciones, en Opciones podrás configurar el micrófono y en Ayuda encontrarás orientación.
 tutorial-title-play = Jugar
 tutorial-body-play = Elige una canción real, crea una, empieza una jam, practica bends o sigue las lecciones — elige cómo quieres jugar.
 tutorial-title-mode-select = Selector de canciones
@@ -842,6 +845,7 @@ harp-check-mapping = Cuando la armónica sea distinta
 harp-check-same-holes = Mismos agujeros (la melodía cambia de tono)
 harp-check-transpose = Misma melodía (cambian los agujeros)
 harp-check-play = Tocar
+harp-check-load-failed = No se pudo abrir esta canción para armónica. Vuelve y elige otra canción.
 harp-check-cost-clean = Se toca tal como está escrito en esta armónica.
 harp-check-cost-bends = {$count} nota(s) necesitan un bend
 harp-check-cost-overblows = {$count} nota(s) necesitan un overblow

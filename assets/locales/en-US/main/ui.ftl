@@ -5,6 +5,7 @@
 # here first, then mirror them into every other locale under assets/locales/.
 
 app-title = Harmonicon
+app-title-instrument = Harmonicon for {$instrument}
 
 # Main menu
 menu-play = Play
@@ -410,6 +411,7 @@ editor-save-warning = ‼ Saved with warnings: {$detail}
 editor-save-failed = ✗ Save failed: {$detail}
 editor-load-success = ✓ Loaded: {$path}
 editor-load-failed = ✗ Load failed: {$detail}
+editor-load-instrument-restricted = This edition opens {$instrument} files only.
 editor-midi-import-success = ✓ Imported {$count} MIDI notes on {$key} harp
 editor-midi-import-warning = ‼ Imported {$count} MIDI notes on {$key} harp — {$approximated} approximated, {$mixed} mixed-breath chords, {$duplicate} duplicate-hole chords
 editor-midi-import-failed = ✗ MIDI import failed: {$detail}
@@ -785,6 +787,7 @@ tutorial-step = Step {$n} of {$total}
 tutorial-skip = Skip Tutorial
 tutorial-title-main = Main Menu
 tutorial-body-main = Your home base — change your instrument, head into Play, open Options, or find Help from here.
+tutorial-body-main-fixed-instrument = Open Play for songs and lessons, Options to set up your microphone, or Help for guidance.
 tutorial-title-play = Play
 tutorial-body-play = Pick a real song, create one, start a jam, practice bends, or work through lessons — choose how you want to play.
 tutorial-title-mode-select = Song picker
@@ -844,6 +847,7 @@ harp-check-mapping = When the harp differs
 harp-check-same-holes = Same holes (the tune changes key)
 harp-check-transpose = Same tune (the holes change)
 harp-check-play = Play
+harp-check-load-failed = This song could not be opened for harmonica. Go back to choose another song.
 harp-check-cost-clean = Plays as written on this harmonica.
 harp-check-cost-bends = {$count} note(s) need a bend
 harp-check-cost-overblows = {$count} note(s) need an overblow

@@ -34,7 +34,7 @@ fn easy_notes() -> Vec<u8> {
 
 /// The chart a file opens on — what the player would actually see.
 fn chart_of(bytes: Vec<u8>, artist: &str, title: Option<String>) -> HarpChart {
-    let converted = convert_score("mid", bytes, artist, title).unwrap();
+    let converted = convert_score("mid", bytes, artist, title, false).unwrap();
     converted.tracks[converted.selected].chart.clone()
 }
 
@@ -60,7 +60,7 @@ fn the_track_named_harmonica_is_the_one_played() {
 
 #[test]
 fn a_single_unnamed_track_is_played_without_asking() {
-    assert!(convert_score("mid", midi_file(&[("", &easy_notes())]), "A", None).is_ok());
+    assert!(convert_score("mid", midi_file(&[("", &easy_notes())]), "A", None, false).is_ok());
 }
 
 #[test]
@@ -70,7 +70,8 @@ fn several_unnamed_tracks_are_all_offered_with_one_chosen() {
     // so a default is safe to pick.
     let low: Vec<u8> = (40u8..46).collect();
     let converted =
-        convert_score("mid", midi_file(&[("", &low), ("", &easy_notes())]), "A", None).unwrap();
+        convert_score("mid", midi_file(&[("", &low), ("", &easy_notes())]), "A", None, false)
+            .unwrap();
     assert_eq!(converted.tracks.len(), 4, "both parts must offer both instruments");
     assert_eq!(
         converted.tracks[converted.selected].track.index, 1,
@@ -84,7 +85,7 @@ fn a_part_no_harmonica_can_play_is_refused_with_a_reason() {
     // the best part got rather than saying "invalid", because the file
     // isn't invalid; it just has no harmonica in it.
     let bass: Vec<u8> = (28u8..40).collect();
-    let err = convert_score("mid", midi_file(&[("Harmonica", &bass)]), "A", None)
+    let err = convert_score("mid", midi_file(&[("Harmonica", &bass)]), "A", None, false)
         .unwrap_err()
         .to_string();
     assert!(err.contains("playable on a harmonica"), "unhelpful error: {err}");
@@ -98,6 +99,7 @@ fn every_playable_track_is_converted_not_just_the_chosen_one() {
         midi_file(&[("Tempo", &[]), ("Guitar", &easy_notes()), ("Harmonica", &easy_notes())]),
         "A",
         None,
+        false,
     )
     .unwrap();
     assert_eq!(
@@ -116,7 +118,7 @@ fn an_unsupported_extension_is_refused_by_name() {
     // The dispatch lives in `harmonicon_score`; this is the loader's own
     // half of it, so a file the crate can't read fails as a load error
     // rather than being parsed as something it isn't.
-    let err = convert_score("gp5", midi_file(&[("Harmonica", &easy_notes())]), "A", None)
+    let err = convert_score("gp5", midi_file(&[("Harmonica", &easy_notes())]), "A", None, false)
         .unwrap_err()
         .to_string();
     assert!(err.contains("gp5"), "error should name the format: {err}");
@@ -159,9 +161,21 @@ fn the_title_is_read_from_the_song_folder() {
 }
 
 #[test]
+fn a_harmonica_launch_keeps_only_harmonica_arrangements() {
+    let tracks = midi_file(&[("Harmonica", &easy_notes()), ("Melody", &easy_notes())]);
+    let converted = convert_score("mid", tracks, "A", None, true).unwrap();
+    assert_eq!(converted.tracks.len(), 2);
+    assert!(converted.tracks.iter().all(|track| track.chart.harmonica.is_some()));
+
+    let low = midi_file(&[("Guitar", &[40, 43, 45, 47])]);
+    assert!(convert_score("mid", low, "A", None, true).is_err());
+}
+
+#[test]
 fn a_low_guitar_part_loads_and_preserves_its_pitches() {
     let pitches = [40, 43, 45, 47];
-    let converted = convert_score("mid", midi_file(&[("Guitar", &pitches)]), "A", None).unwrap();
+    let converted =
+        convert_score("mid", midi_file(&[("Guitar", &pitches)]), "A", None, false).unwrap();
     let chart = &converted.tracks[converted.selected].chart;
     assert!(chart.harmonica.is_none());
     let actual: Vec<_> = chart

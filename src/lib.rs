@@ -27,6 +27,7 @@ use harmonicon_app::app::AppState;
 use harmonicon_app::profile::ProfilePlugin;
 use harmonicon_audio::pitch_detect::{AudioFrame, PitchEvent, PitchRange};
 use harmonicon_audio::{audio_input, pipeline};
+use harmonicon_core::instrument::InstrumentKind;
 use harmonicon_gameplay::gameplay::GameplayPlugin;
 use harmonicon_jam::jam::JamPlugin;
 use harmonicon_lessons::LessonsUiPlugin;
@@ -36,7 +37,7 @@ use harmonicon_platform::assets_management::AssetsManagementPlugin;
 use harmonicon_platform::content_packs::{ContentPacks, ContentPacksPlugin, PackEngine};
 use harmonicon_platform::localization::LocalizationPlugin;
 use harmonicon_platform::responsive::ResponsivePlugin;
-use harmonicon_platform::settings::SettingsPlugin;
+use harmonicon_platform::settings::{MyInstruments, SettingsPlugin};
 use harmonicon_platform::theme::ThemePlugin;
 use harmonicon_song::lessons::LESSON_FORMAT_VERSION;
 use harmonicon_song::lessons::LessonsPlugin;
@@ -106,7 +107,17 @@ fn register_external_asset_source(_app: &mut App) {}
 
 /// Builds and runs the game. Blocks until the window closes.
 pub fn run() {
+    run_game("Harmonicon", None);
+}
+
+/// Starts the desktop game with harmonica selected for the entire session.
+pub fn run_harmonica() {
+    run_game("Harmonicon for Harmonica", Some(InstrumentKind::Harmonica));
+}
+
+fn run_game(title: &str, fixed_instrument: Option<InstrumentKind>) {
     let mut app = App::new();
+    app.insert_resource(MyInstruments { fixed_instrument, ..default() });
 
     register_external_asset_source(&mut app);
     // wasm has no packs to read: its content is bundled at build time.
@@ -118,7 +129,7 @@ pub fn run() {
             .set(configured_asset_plugin())
             .set(WindowPlugin {
                 primary_window: Some(Window {
-                    title: "Harmonicon".into(),
+                    title: title.into(),
                     // Wayland app_id / X11 WM_CLASS, so the desktop file's icon is matched.
                     name: Some(APP_ID.into()),
                     // Web-only fields (see `index.html`); each is a no-op

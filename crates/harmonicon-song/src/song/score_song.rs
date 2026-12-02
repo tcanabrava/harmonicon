@@ -37,7 +37,9 @@ use super::SongManifest;
 use super::loader::{SongLoadError, assemble_manifest};
 
 #[derive(Default, TypePath)]
-pub struct ScoreSongLoader;
+pub struct ScoreSongLoader {
+    pub(super) harmonica_only: bool,
+}
 
 impl AssetLoader for ScoreSongLoader {
     type Asset = SongManifest;
@@ -56,8 +58,13 @@ impl AssetLoader for ScoreSongLoader {
         let path = load_context.path().path();
         let extension =
             path.extension().map(|e| e.to_string_lossy().into_owned()).unwrap_or_default();
-        let converted =
-            convert_score(&extension, bytes, &artist_from_path(path), title_from_path(path))?;
+        let converted = convert_score(
+            &extension,
+            bytes,
+            &artist_from_path(path),
+            title_from_path(path),
+            self.harmonica_only,
+        )?;
         let chart = converted.tracks[converted.selected].chart.clone();
         assemble_manifest(chart, converted.tracks, Some(converted.selected), load_context).await
     }
@@ -85,11 +92,12 @@ pub struct ConvertedScore {
 /// own — MIDI doesn't (see `harmonicon_score::midi`'s `title`), while Guitar
 /// Pro, MuseScore and MusicXML all do — so a format that knows its own name
 /// keeps it.
-pub fn convert_score(
+fn convert_score(
     extension: &str,
     bytes: Vec<u8>,
     artist: &str,
     fallback_title: Option<String>,
+    harmonica_only: bool,
 ) -> Result<ConvertedScore, SongLoadError> {
     let score = parse_import(extension, bytes).map_err(validation)?;
     let mut tracks = convert_all_tracks(&*score, artist).map_err(validation)?;
@@ -97,12 +105,14 @@ pub fn convert_score(
     // Keep the harmonica default stable, but offer a guitar arrangement of
     // every source part too. Tabs retain their tuning and authored fingering.
     let preferred = choose_track(&tracks);
-    for track in score.tracks().iter().filter(|track| track.is_playable()) {
-        let (chart, report) =
-            to_chart(&*score, track.index, &suggested_guitar(track).into(), artist)
-                .map_err(validation)?;
-        if report.is_worth_playing() {
-            tracks.push(TrackConversion { track: track.clone(), chart, report });
+    if !harmonica_only {
+        for track in score.tracks().iter().filter(|track| track.is_playable()) {
+            let (chart, report) =
+                to_chart(&*score, track.index, &suggested_guitar(track).into(), artist)
+                    .map_err(validation)?;
+            if report.is_worth_playing() {
+                tracks.push(TrackConversion { track: track.clone(), chart, report });
+            }
         }
     }
 
@@ -113,11 +123,11 @@ pub fn convert_score(
     }
 
     let selected = preferred.or_else(|| choose_track(&tracks)).ok_or_else(|| {
-        // Reached only when neither instrument can play a part — a file with no notes
-        // at all was already refused while parsing.
+        // A file with no notes at all was already refused while parsing.
         let best = tracks.iter().map(|t| t.report.reachable_fraction()).fold(0.0f32, f32::max);
+        let instruments = if harmonica_only { "a harmonica" } else { "a harmonica or guitar" };
         SongLoadError::Validation(format!(
-            "no track in this file is playable on a harmonica or guitar — the best manages only \
+            "no track in this file is playable on {instruments} — the best manages only \
              {percent}% of its notes. Name the harmonica part \"Harmonica\" if there is one.",
             percent = (best * 100.0).round() as u32,
         ))

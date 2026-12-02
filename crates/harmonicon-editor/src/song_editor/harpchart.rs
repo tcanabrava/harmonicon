@@ -9,7 +9,9 @@ use harmonicon_core::chart::{
     CURRENT_FORMAT_VERSION, Scale, TempoPoint, seconds_to_tick, tick_to_seconds,
 };
 use harmonicon_core::harmonica::Harmonica;
+use harmonicon_core::instrument::InstrumentKind;
 use harmonicon_platform::localization::{Localization, LocalizationExt};
+use harmonicon_platform::settings::MyInstruments;
 use harmonicon_ui::dialogs::file_dialog::FileChosen;
 
 // ── Serialisation ────────────────────────────────────────────────────────────
@@ -596,6 +598,33 @@ pub(super) fn validated_harpchart(text: &str) -> Result<serde_json::Value, Strin
     Ok(value)
 }
 
+pub(super) fn check_chart_instrument(
+    chart: &serde_json::Value,
+    mine: &MyInstruments,
+    loc: &Localization,
+) -> Result<(), String> {
+    // Schema validation guarantees a known instrument type, or a legacy harp.
+    let kind = chart["instrument"]["type"].as_str().and_then(InstrumentKind::from_slug);
+    super::instrument_ui::check_document_instrument(kind.unwrap_or_default(), mine, loc)
+}
+
+#[cfg(test)]
+mod launcher_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn a_harmonica_session_allows_legacy_harp_charts_and_rejects_other_instruments() {
+        let loc = Localization::new();
+        let mine = MyInstruments { fixed_instrument: Some(InstrumentKind::Harmonica), ..default() };
+        let harp = json!({"harmonica": {"type": "diatonic"}});
+        let guitar = json!({"instrument": {"type": "guitar"}});
+        assert!(check_chart_instrument(&harp, &mine, &loc).is_ok());
+        assert!(check_chart_instrument(&guitar, &mine, &loc).is_err());
+        assert!(check_chart_instrument(&guitar, &MyInstruments::default(), &loc).is_ok());
+    }
+}
+
 /// Features accepted by gameplay but not faithfully represented by the
 /// editor's current grid model. Refusing these charts is safer than opening
 /// them successfully and silently erasing their meaning on the next save.
@@ -667,6 +696,7 @@ pub(super) fn handle_load_chosen(
     mut scroll: ResMut<Scroll>,
     mut feedback: ResMut<SaveFeedback>,
     loc: Res<Localization>,
+    mine: Res<MyInstruments>,
 ) {
     use super::state::ContentKind;
     for ev in chosen.read() {
@@ -689,6 +719,10 @@ pub(super) fn handle_load_chosen(
                 continue;
             }
         };
+        if let Err(detail) = check_chart_instrument(&v, &mine, &loc) {
+            feedback.set(loc.msg_args("editor-load-failed", &[("detail", detail)]));
+            continue;
+        }
         load_harpchart(&v, &mut state, &mut scroll);
         // A piano chart opens with its notes in the window.
         if super::piano_note::is_piano(&state) {

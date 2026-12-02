@@ -696,9 +696,13 @@ pub(crate) fn setup_harp_check(
          choice: Res<HarpChoice>,
          selected: Option<Res<SelectedSong>>,
          manifests: Res<Assets<SongManifest>>,
+         mine: Res<MyInstruments>,
          mut effective: ResMut<EffectiveHarmonica>,
          mut state: ResMut<NextState<AppState>>| {
             let chart = selected.as_ref().and_then(|s| manifests.get(&s.0)).map(|m| &m.chart);
+            if mine.fixed_instrument.is_some() && chart.is_none() {
+                return;
+            }
             // Leave the default alone when nothing was actually changed, so
             // an untouched song stays on gameplay's original path.
             effective.harp = match chart {
@@ -751,6 +755,7 @@ pub(crate) fn refresh_harp_cost(
     mine: Res<MyInstruments>,
     loc: Res<Localization>,
     selected: Option<Res<SelectedSong>>,
+    asset_server: Res<AssetServer>,
     manifests: Res<Assets<SongManifest>>,
     mut labels: Query<&mut Text, With<HarpCostLabel>>,
     mut harp_labels: Query<&mut Text, (With<ChartHarpLabel>, Without<HarpCostLabel>)>,
@@ -760,7 +765,18 @@ pub(crate) fn refresh_harp_cost(
     >,
     mut boxes: Query<(&ControlsFor, &mut Node)>,
 ) {
-    let Some(chart) = selected.as_ref().and_then(|s| manifests.get(&s.0)).map(|m| &m.chart) else {
+    let Some(selected) = selected else { return };
+    let Some(chart) = manifests.get(&selected.0).map(|manifest| &manifest.chart) else {
+        if mine.fixed_instrument.is_some()
+            && matches!(asset_server.load_state(selected.0.id()), bevy::asset::LoadState::Failed(_))
+        {
+            let message = loc.msg("harp-check-load-failed").to_string();
+            for mut label in &mut labels {
+                if label.0 != message {
+                    label.0.clone_from(&message);
+                }
+            }
+        }
         return;
     };
     // A chart may decode after this page first mounts. Recreate the controls

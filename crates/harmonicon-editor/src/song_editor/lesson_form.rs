@@ -18,7 +18,7 @@
 //! runs for `ContentKind::Song`) — author the chart as a song first if it
 //! needs one, then switch to Lesson mode to add the curriculum fields.
 
-use super::instrument_ui::EditorInstrumentKind;
+use super::instrument_ui::{EditorInstrumentKind, check_document_instrument};
 use bevy::input_focus::tab_navigation::TabIndex;
 use bevy::picking::Pickable;
 use bevy::prelude::*;
@@ -28,6 +28,7 @@ use bevy::ui_widgets::Button as WidgetButton;
 use super::state::{ContentKind, EditorState, Field, LESSON_FIELDS, Scroll};
 use super::{LOAD_PURPOSE, SAVE_PURPOSE};
 use harmonicon_platform::localization::{Localization, LocalizationExt};
+use harmonicon_platform::settings::MyInstruments;
 use harmonicon_platform::theme::SongEditorColors;
 use harmonicon_song::lessons::{LessonManifest, PassCriteria, parse_lesson};
 use harmonicon_ui::dialogs::file_dialog::FileChosen;
@@ -410,9 +411,12 @@ fn load_lesson(
     path: &std::path::Path,
     state: &mut EditorState,
     scroll: &mut Scroll,
+    mine: &MyInstruments,
+    loc: &Localization,
 ) -> Result<(), String> {
     let bytes = std::fs::read(path).map_err(|e| e.to_string())?;
     let manifest = parse_lesson(&bytes).map_err(|e| e.to_string())?;
+    check_document_instrument(manifest.instrument, mine, loc)?;
 
     match &manifest.chart {
         Some(chart_rel) => {
@@ -425,6 +429,7 @@ fn load_lesson(
             // Validate before changing editor state, as for a song load.
             let v = super::harpchart::validated_harpchart(&text)
                 .map_err(|e| format!("{}: {e}", chart_path.display()))?;
+            super::harpchart::check_chart_instrument(&v, mine, loc)?;
             super::harpchart::load_harpchart(&v, state, scroll);
         }
         None => {
@@ -486,12 +491,13 @@ pub(super) fn handle_load_lesson_chosen(
     mut scroll: ResMut<Scroll>,
     mut feedback: ResMut<super::save_feedback::SaveFeedback>,
     loc: Res<Localization>,
+    mine: Res<MyInstruments>,
 ) {
     for ev in chosen.read() {
         if ev.purpose != LOAD_PURPOSE || state.content_kind != ContentKind::Lesson {
             continue;
         }
-        match load_lesson(&ev.path, &mut state, &mut scroll) {
+        match load_lesson(&ev.path, &mut state, &mut scroll, &mine, &loc) {
             Ok(()) => {
                 feedback.set(
                     loc.msg_args("editor-load-success", &[("path", ev.path.display().to_string())]),

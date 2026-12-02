@@ -3,6 +3,7 @@
 # Mantenha as chaves em sincronia com assets/locales/en-US/main/ui.ftl.
 
 app-title = Harmonicon
+app-title-instrument = Harmonicon para {$instrument}
 
 # Menu principal
 menu-play = Tocar
@@ -408,6 +409,7 @@ editor-save-warning = ‼ Salvo com avisos: {$detail}
 editor-save-failed = ✗ Falha ao salvar: {$detail}
 editor-load-success = ✓ Carregado: {$path}
 editor-load-failed = ✗ Falha ao carregar: {$detail}
+editor-load-instrument-restricted = Esta edição só abre arquivos de {$instrument}.
 editor-midi-import-success = ✓ {$count} notas MIDI importadas para gaita em {$key}
 editor-midi-import-warning = ‼ {$count} notas MIDI importadas para gaita em {$key} — {$approximated} aproximadas, {$mixed} acordes com respiração mista, {$duplicate} acordes com furo duplicado
 editor-midi-import-failed = ✗ Falha ao importar MIDI: {$detail}
@@ -783,6 +785,7 @@ tutorial-step = Passo {$n} de {$total}
 tutorial-skip = Pular Tutorial
 tutorial-title-main = Menu Principal
 tutorial-body-main = Sua base — troque de instrumento, vá para Tocar, abra as Opções ou encontre Ajuda por aqui.
+tutorial-body-main-fixed-instrument = Em Tocar você encontra músicas e lições, em Opções pode configurar o microfone e em Ajuda encontra orientações.
 tutorial-title-play = Jogar
 tutorial-body-play = Escolha uma música de verdade, crie uma, comece uma jam, pratique bends ou siga as lições — escolha como quer jogar.
 tutorial-title-mode-select = Seletor de músicas
@@ -841,6 +844,7 @@ harp-check-mapping = Quando a gaita for diferente
 harp-check-same-holes = Mesmos furos (a música muda de tom)
 harp-check-transpose = Mesma música (os furos mudam)
 harp-check-play = Tocar
+harp-check-load-failed = Não foi possível abrir esta música para gaita. Volte e escolha outra música.
 harp-check-cost-clean = Toca como está escrito nesta gaita.
 harp-check-cost-bends = {$count} nota(s) exigem bend
 harp-check-cost-overblows = {$count} nota(s) exigem overblow

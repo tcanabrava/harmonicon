@@ -19,17 +19,25 @@ pub(crate) fn setup_main_menu(
     loc: Res<Localization>,
     mine: Res<MyInstruments>,
 ) {
-    let (root, _header, _page_root) =
-        spawn_menu_root(&mut commands, &loc.msg("app-title"), None, &theme);
-    let instrument = loc.msg(&super::instrument_select::name_key(mine.active())).to_string();
-    spawn_button(
-        &mut commands,
-        root,
-        &loc.msg_args("menu-instrument", &[("instrument", instrument)]),
-        |_: On<Activate>, mut page: ResMut<NextState<MenuPage>>| {
-            page.set(MenuPage::InstrumentSelect)
-        },
-    );
+    let title = match mine.fixed_instrument {
+        Some(kind) => loc.msg_args(
+            "app-title-instrument",
+            &[("instrument", loc.msg(&super::instrument_select::name_key(kind)).to_string())],
+        ),
+        None => loc.msg("app-title"),
+    };
+    let (root, _header, _page_root) = spawn_menu_root(&mut commands, &title, None, &theme);
+    if mine.fixed_instrument.is_none() {
+        let instrument = loc.msg(&super::instrument_select::name_key(mine.active())).to_string();
+        spawn_button(
+            &mut commands,
+            root,
+            &loc.msg_args("menu-instrument", &[("instrument", instrument)]),
+            |_: On<Activate>, mut page: ResMut<NextState<MenuPage>>| {
+                page.set(MenuPage::InstrumentSelect)
+            },
+        );
+    }
     spawn_button(
         &mut commands,
         root,

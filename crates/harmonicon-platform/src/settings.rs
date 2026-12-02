@@ -17,6 +17,7 @@ use crate::assets_management::{SelectedNoteTheme2d, SelectedTheme, ShowNoteNumbe
 use crate::content_packs::ContentSources;
 use harmonicon_audio::AudioSettings;
 use harmonicon_audio::pitch_detect::PitchAlgorithm;
+use harmonicon_core::instrument::InstrumentKind;
 
 /// Whether adaptive difficulty (`gameplay::adaptive_difficulty`) gates note
 /// visibility at all — a single global preference, not per-song (unlike the
@@ -175,10 +176,11 @@ impl BendingTrainerSettings {
 #[derive(Resource, Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct MyInstruments {
-    /// The instrument the player chose on the Select Instrument screen. Play,
-    /// Lessons, the Note Trainer and the Song Editor all use it; changing it
-    /// means going back to that screen. `None` until the first choice.
-    pub active: Option<harmonicon_core::instrument::InstrumentKind>,
+    /// The last choice from Select Instrument in the full app.
+    pub active: Option<InstrumentKind>,
+    /// The instrument selected by a dedicated launcher for this session.
+    #[serde(skip)]
+    pub fixed_instrument: Option<InstrumentKind>,
     pub clarinet_key: Option<harmonicon_core::instrument::clarinet::ClarinetKey>,
     /// The guitar's tuning, by `harmonicon_core::instrument::guitar::Tuning`
     /// id (`"drop-d"`). An id no tuning has any more reads as `None`.
@@ -200,9 +202,9 @@ pub struct MyInstruments {
 }
 
 impl MyInstruments {
-    /// The chosen instrument, harmonica until the player has chosen one.
-    pub fn active(&self) -> harmonicon_core::instrument::InstrumentKind {
-        self.active.unwrap_or_default()
+    /// The launcher takes precedence over the player's saved choice.
+    pub fn active(&self) -> InstrumentKind {
+        self.fixed_instrument.or(self.active).unwrap_or_default()
     }
 
     /// Apply saved family settings at the inventory boundary, shared by trainer
@@ -567,7 +569,10 @@ impl PersistedSettingsMut<'_> {
         // trainer's maths before the player ever opens the drawer.
         *self.bending_trainer = settings.bending_trainer.clamped();
         *self.content_sources = settings.content_sources;
-        *self.my_instruments = settings.my_instruments;
+        *self.my_instruments = MyInstruments {
+            fixed_instrument: self.my_instruments.fixed_instrument,
+            ..settings.my_instruments
+        };
     }
 }
 
@@ -701,13 +706,14 @@ mod tests {
         assert_eq!(older.my_instruments.guitar_tuning, None);
         assert_eq!(older.my_instruments.flute_foot, None);
         assert_eq!(older.my_instruments.flute_view, FluteView::Fingering);
-        assert_eq!(older.my_instruments.active(), harmonicon_core::instrument::InstrumentKind::Harmonica);
+        assert_eq!(older.my_instruments.active(), InstrumentKind::Harmonica);
     }
 
     #[test]
     fn my_instruments_round_trip_through_the_settings_file() {
         let mine = MyInstruments {
             active: Some(harmonicon_core::instrument::InstrumentKind::Flute),
+            fixed_instrument: None,
             clarinet_key: Some(harmonicon_core::instrument::clarinet::ClarinetKey::A),
             cavaquinho_tuning: Some("cavaquinho-natural".into()),
             cavaquinho_capo: Some(0),
@@ -727,6 +733,20 @@ mod tests {
         assert!(json.contains(r#""voice_type":"baritone""#), "{json}");
         let back: Settings = serde_json::from_str(&json).unwrap();
         assert_eq!(back.my_instruments, mine);
+    }
+
+    #[test]
+    fn a_fixed_instrument_overrides_the_saved_choice_only_for_this_launch() {
+        let mine = MyInstruments {
+            active: Some(InstrumentKind::Guitar),
+            fixed_instrument: Some(InstrumentKind::Harmonica),
+            ..default()
+        };
+        assert_eq!(mine.active(), InstrumentKind::Harmonica);
+        let json = serde_json::to_string(&mine).unwrap();
+        let saved: MyInstruments = serde_json::from_str(&json).unwrap();
+        assert_eq!(saved.active(), InstrumentKind::Guitar);
+        assert_eq!(saved.fixed_instrument, None);
     }
 
     #[test]

@@ -5,6 +5,7 @@ use super::state::{EditorState, HarmonicaKind, InstrumentSelection};
 use bevy::prelude::*;
 use harmonicon_core::instrument::Instrument;
 use harmonicon_platform::localization::{Localization, LocalizationExt};
+use harmonicon_platform::settings::MyInstruments;
 use harmonicon_platform::theme::SongEditorColors;
 
 pub(super) use harmonicon_core::instrument::InstrumentKind;
@@ -27,6 +28,24 @@ impl EditorInstrumentKind for InstrumentKind {
         let instrument = self.default_instrument();
         InstrumentSelection::Configured { instrument, harmonica_origin: None }
     }
+}
+
+pub(super) fn check_document_instrument(
+    kind: InstrumentKind,
+    mine: &MyInstruments,
+    loc: &Localization,
+) -> Result<(), String> {
+    if let Some(fixed) = mine.fixed_instrument
+        && fixed != kind
+    {
+        return Err(loc
+            .msg_args(
+                "editor-load-instrument-restricted",
+                &[("instrument", loc.msg(&fixed.label()).to_string())],
+            )
+            .to_string());
+    }
+    Ok(())
 }
 
 #[derive(Component, Clone, Copy)]

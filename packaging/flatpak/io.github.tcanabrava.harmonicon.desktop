@@ -7,3 +7,10 @@ Icon=io.github.tcanabrava.harmonicon
 Terminal=false
 Categories=Game;ArcadeGame;
 Keywords=harmonica;rhythm;music;blues;
+Actions=Harmonica;
+
+[Desktop Action Harmonica]
+Name=Harmonicon for Harmonica
+Name[es]=Harmonicon para armónica
+Name[pt_BR]=Harmonicon para harmônica
+Exec=harmonicon --harmonica

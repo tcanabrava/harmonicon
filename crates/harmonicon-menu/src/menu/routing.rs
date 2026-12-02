@@ -11,6 +11,7 @@ use harmonicon_app::app::{
     AppState, GameplayMode, ReturnToHelpAbout, ReturnToOptions, ReturnToPlay, ReturnToSongList,
     SelectedSong,
 };
+use harmonicon_platform::settings::MyInstruments;
 
 use super::pages::tutorial;
 
@@ -22,9 +23,7 @@ use super::pages::tutorial;
 pub enum MenuPage {
     #[default]
     Main,
-    /// The grid of instruments, opened first on every launch and from the
-    /// main menu's instrument button. The choice is
-    /// `MyInstruments::active`, and every other page uses it.
+    /// The full app's instrument grid, opened on launch and from the main menu.
     InstrumentSelect,
     /// First-launch greeting: point the player at microphone setup, the
     /// guided tour, and a first lesson, instead of dropping them on `Main`
@@ -134,6 +133,7 @@ pub(crate) fn route_menu_entry(
     generated_jam: Option<Res<harmonicon_app::app::GeneratedJamSession>>,
     mut first_run: ResMut<harmonicon_app::profile::FirstRun>,
     confirmed: Res<harmonicon_app::app::InstrumentConfirmed>,
+    mine: Res<MyInstruments>,
     mut ret_song: ResMut<ReturnToSongList>,
     mut ret_opts: ResMut<ReturnToOptions>,
     mut ret_play: ResMut<ReturnToPlay>,
@@ -166,9 +166,8 @@ pub(crate) fn route_menu_entry(
     // which would otherwise bounce straight back to Welcome and strand the
     // player. Consumed on the first pass, so returning to the menu later in
     // the same session lands on `Main` like any other visit.
-    // Every launch starts by choosing the instrument. `FirstRun` is left
-    // for the choice to consume, so a first launch still meets Welcome next.
-    if !confirmed.0 {
+    // The full app leaves FirstRun for the instrument choice to consume.
+    if mine.fixed_instrument.is_none() && !confirmed.0 {
         next_page.set(MenuPage::InstrumentSelect);
         return;
     }
@@ -225,6 +224,14 @@ mod tests {
     }
 
     fn routing_app_with(first_run: bool, confirmed: bool) -> App {
+        routing_app_with_instruments(first_run, confirmed, MyInstruments::default())
+    }
+
+    fn routing_app_with_instruments(
+        first_run: bool,
+        confirmed: bool,
+        instruments: MyInstruments,
+    ) -> App {
         let mut app = App::new();
         app.add_plugins(StatesPlugin)
             .init_state::<AppState>()
@@ -235,6 +242,7 @@ mod tests {
             .init_resource::<ReturnToPlay>()
             .init_resource::<ReturnToHelpAbout>()
             .init_resource::<harmonicon_app::app::WelcomeFlow>()
+            .insert_resource(instruments)
             .insert_resource(harmonicon_app::app::InstrumentConfirmed(confirmed))
             .add_systems(Update, route_menu_entry);
         app.world_mut().resource_mut::<NextState<AppState>>().set(AppState::Menu);
@@ -349,6 +357,25 @@ mod tests {
         app.update();
         assert_eq!(current_page(&app), MenuPage::InstrumentSelect);
         assert!(app.world().resource::<FirstRun>().0, "Welcome still follows the choice");
+    }
+
+    #[test]
+    fn a_fixed_instrument_routes_directly_to_welcome_or_main() {
+        use harmonicon_core::instrument::InstrumentKind;
+
+        for (first_run, expected) in [(true, MenuPage::Welcome), (false, MenuPage::Main)] {
+            let mut app = routing_app_with_instruments(
+                first_run,
+                false,
+                MyInstruments {
+                    active: Some(InstrumentKind::Guitar),
+                    fixed_instrument: Some(InstrumentKind::Harmonica),
+                    ..default()
+                },
+            );
+            app.update();
+            assert_eq!(current_page(&app), expected);
+        }
     }
 
     #[test]

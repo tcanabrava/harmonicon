@@ -92,9 +92,16 @@ From the repository root:
 # Play the game
 cargo run
 
+# Open Harmonicon for Harmonica
+cargo run -- --harmonica
+
 # Faster, smoother frame rate (still debuggable thanks to the dev profile tweaks)
 cargo run --release
 ```
+
+Harmonicon for Harmonica opens directly in harmonica mode and shares settings
+and progress with the full app. Use `harmonicon --harmonica` with an installed
+binary or select **Harmonicon for Harmonica** in the Flatpak launcher's actions.
 
 The dev profile builds your code at `opt-level = 1` while compiling all
 dependencies at `opt-level = 3`, so debug builds are already playable.

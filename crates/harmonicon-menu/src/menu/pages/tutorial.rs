@@ -7,8 +7,10 @@ use bevy::input_focus::tab_navigation::TabGroup;
 use bevy::prelude::*;
 use bevy::ui_widgets::Activate;
 
+use harmonicon_core::instrument::InstrumentKind;
 use harmonicon_platform::assets_management::AvailableSongs;
 use harmonicon_platform::localization::{Localization, LocalizationExt};
+use harmonicon_platform::settings::MyInstruments;
 use harmonicon_song::song::SongManifest;
 use harmonicon_ui::dialogs::button;
 
@@ -23,19 +25,17 @@ const DEMO_SONG: (&str, &str) = ("Example Artist", "Example Song");
 
 /// Where to load the tour's demo song from. Songs come from packs, so the
 /// path depends on which pack holds it, and a player may have configured
-/// packs without it: then any song will do (the first by artist and
-/// title, so the tour is the same every time), and with no songs at all,
-/// `None`.
-fn demo_song_path(songs: &AvailableSongs) -> Option<String> {
-    let (artist, title) = DEMO_SONG;
-    if let Some(song) = songs.0.get(artist).and_then(|list| list.iter().find(|s| s.name == title)) {
-        return Some(song.asset_path.clone());
-    }
-    songs
+/// packs without it. Fall back to the first eligible song by artist and title.
+fn demo_song_path(songs: &AvailableSongs, fixed: Option<InstrumentKind>) -> Option<String> {
+    let eligible = songs
         .0
         .values()
         .flatten()
-        .min_by(|a, b| (&a.artist, &a.name).cmp(&(&b.artist, &b.name)))
+        .filter(|song| fixed.is_none_or(|kind| song.instrument == kind.slug()));
+    eligible
+        .clone()
+        .find(|song| (song.artist.as_str(), song.name.as_str()) == DEMO_SONG)
+        .or_else(|| eligible.min_by(|a, b| (&a.artist, &a.name).cmp(&(&b.artist, &b.name))))
         .map(|s| s.asset_path.clone())
 }
 
@@ -254,10 +254,11 @@ fn enter_tour_target(
     mode: &mut GameplayMode,
     asset_server: &AssetServer,
     songs: &AvailableSongs,
+    fixed: Option<InstrumentKind>,
 ) {
     match target {
         TourTarget::Page(_) => next_app_state.set(AppState::Menu),
-        TourTarget::Playing(gameplay_mode) => match demo_song_path(songs) {
+        TourTarget::Playing(gameplay_mode) => match demo_song_path(songs, fixed) {
             Some(path) => {
                 *mode = gameplay_mode.clone();
                 commands.insert_resource(SelectedSong(asset_server.load::<SongManifest>(path)));
@@ -301,6 +302,7 @@ pub(crate) fn advance_tutorial_tour(
     mut commands: Commands,
     asset_server: Res<AssetServer>,
     songs: Res<AvailableSongs>,
+    mine: Res<MyInstruments>,
 ) {
     let Some(mut tour) = tour else { return };
     // Once the tour has ended (the sentinel step), stop ticking — the
@@ -325,6 +327,7 @@ pub(crate) fn advance_tutorial_tour(
                 &mut mode,
                 &asset_server,
                 &songs,
+                mine.fixed_instrument,
             );
         }
         None => end_tutorial_tour(&mut tour, &mut next_app_state),
@@ -338,6 +341,7 @@ pub(crate) fn sync_tutorial_overlay(
     existing: Query<Entity, With<TutorialOverlayRoot>>,
     mut commands: Commands,
     loc: Res<Localization>,
+    mine: Res<MyInstruments>,
     mut last_step: Local<Option<usize>>,
 ) {
     let Some(tour) = tour else {
@@ -354,9 +358,15 @@ pub(crate) fn sync_tutorial_overlay(
     for e in &existing {
         commands.entity(e).despawn();
     }
-    let Some((_, title_key, body_key, _)) = TOUR_STEPS.get(tour.step) else {
+    let Some((target, title_key, body_key, _)) = TOUR_STEPS.get(tour.step) else {
         return;
     };
+    let body_key =
+        if mine.fixed_instrument.is_some() && matches!(target, TourTarget::Page(MenuPage::Main)) {
+            "tutorial-body-main-fixed-instrument"
+        } else {
+            body_key
+        };
     let step_text = String::from(loc.msg_args(
         "tutorial-step",
         &[("n", (tour.step + 1).to_string()), ("total", TOUR_STEPS.len().to_string())],
@@ -447,7 +457,7 @@ mod tests {
     fn the_demo_song_is_found_in_whichever_pack_holds_it() {
         let available = songs(&[("Bach", "Minuet"), ("Example Artist", "Example Song")]);
         assert_eq!(
-            demo_song_path(&available).as_deref(),
+            demo_song_path(&available, None).as_deref(),
             Some("packs://p/Example Artist/Example Song/song/chart.harpchart")
         );
     }
@@ -456,10 +466,23 @@ mod tests {
     fn without_the_demo_song_the_tour_plays_the_first_song() {
         let available = songs(&[("Traditional", "Greensleeves"), ("Bach", "Minuet")]);
         assert_eq!(
-            demo_song_path(&available).as_deref(),
+            demo_song_path(&available, None).as_deref(),
             Some("packs://p/Bach/Minuet/song/chart.harpchart")
         );
-        assert_eq!(demo_song_path(&AvailableSongs::default()), None);
+        assert_eq!(demo_song_path(&AvailableSongs::default(), None), None);
+    }
+
+    #[test]
+    fn a_fixed_instrument_only_plays_a_matching_demo() {
+        let mut available = songs(&[DEMO_SONG, ("Bach", "Minuet")]);
+        available.0.get_mut(DEMO_SONG.0).unwrap()[0].instrument = "guitar".into();
+        let harmonica = Some(InstrumentKind::Harmonica);
+        assert_eq!(
+            demo_song_path(&available, harmonica).as_deref(),
+            Some("packs://p/Bach/Minuet/song/chart.harpchart")
+        );
+        available.0.remove("Bach");
+        assert_eq!(demo_song_path(&available, harmonica), None);
     }
 
     #[test]
@@ -540,6 +563,7 @@ mod tests {
             bevy::scene::ScenePlugin,
         ))
         .init_resource::<Localization>()
+        .init_resource::<MyInstruments>()
         .add_systems(Update, sync_tutorial_overlay)
         .insert_resource(TutorialTour {
             step: 0,

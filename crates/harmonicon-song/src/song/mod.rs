@@ -149,6 +149,13 @@ pub struct SongPlugin;
 
 impl Plugin for SongPlugin {
     fn build(&self, app: &mut App) {
+        let harmonica_only = app
+            .world()
+            .get_resource::<harmonicon_platform::settings::MyInstruments>()
+            .is_some_and(|mine| {
+                mine.fixed_instrument
+                    == Some(harmonicon_core::instrument::InstrumentKind::Harmonica)
+            });
         app.init_asset::<SongManifest>()
             .register_asset_loader(SongChartLoader)
             // A score file dropped in *as* a song's chart, converted at
@@ -156,6 +163,6 @@ impl Plugin for SongPlugin {
             // that crate can read, so adding one needs no change here.
             // Distinct from `song/music.mid`, which is backing audio for a
             // `.harpchart` song — see `score_song`.
-            .register_asset_loader(ScoreSongLoader);
+            .register_asset_loader(ScoreSongLoader { harmonica_only });
     }
 }
