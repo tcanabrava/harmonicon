@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Harmonicon for Guitar
+Exec=harmonicon --instrument guitar
+Icon=io.github.tcanabrava.harmonicon.guitar
+StartupWMClass=io.github.tcanabrava.harmonicon.guitar
+Terminal=false
+Categories=Game;ArcadeGame;

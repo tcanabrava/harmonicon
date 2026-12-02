@@ -22,6 +22,7 @@ use bevy::prelude::*;
 /// (`<APP_ID>.desktop`); this sets the window's app_id so the compositor can
 /// find it. The game sets no window icon of its own on other platforms.
 const APP_ID: &str = "io.github.tcanabrava.Harmonicon";
+const EDITION_APP_ID: &str = "io.github.tcanabrava.harmonicon";
 
 use harmonicon_app::app::AppState;
 use harmonicon_app::profile::ProfilePlugin;
@@ -124,6 +125,8 @@ fn run_game(fixed_instrument: Option<InstrumentKind>) {
             format!("Harmonicon for {name}")
         },
     );
+    let app_id = fixed_instrument
+        .map_or_else(|| APP_ID.to_owned(), |kind| format!("{EDITION_APP_ID}.{}", kind.slug()));
     let mut app = App::new();
     app.insert_resource(MyInstruments { fixed_instrument, ..default() });
 
@@ -139,7 +142,7 @@ fn run_game(fixed_instrument: Option<InstrumentKind>) {
                 primary_window: Some(Window {
                     title,
                     // Wayland app_id / X11 WM_CLASS, so the desktop file's icon is matched.
-                    name: Some(APP_ID.into()),
+                    name: Some(app_id),
                     // Web-only fields (see `index.html`); each is a no-op
                     // on native, so no `#[cfg]` is needed to set them here.
                     canvas: Some("#bevy-canvas".into()),

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Harmonicon for Piano
+Exec=harmonicon --instrument piano
+Icon=io.github.tcanabrava.harmonicon.piano
+StartupWMClass=io.github.tcanabrava.harmonicon.piano
+Terminal=false
+Categories=Game;ArcadeGame;

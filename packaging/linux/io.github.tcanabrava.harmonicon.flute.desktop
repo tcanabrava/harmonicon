@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Harmonicon for Flute
+Exec=harmonicon --instrument flute
+Icon=io.github.tcanabrava.harmonicon.flute
+StartupWMClass=io.github.tcanabrava.harmonicon.flute
+Terminal=false
+Categories=Game;ArcadeGame;

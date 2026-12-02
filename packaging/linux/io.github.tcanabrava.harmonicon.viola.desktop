@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Harmonicon for Viola
+Exec=harmonicon --instrument viola
+Icon=io.github.tcanabrava.harmonicon.viola
+StartupWMClass=io.github.tcanabrava.harmonicon.viola
+Terminal=false
+Categories=Game;ArcadeGame;

@@ -170,32 +170,13 @@ jobs:
         run: |
           cargo build --release --target x86_64-apple-darwin
 
-      # The real binary is installed as `harmonicon-bin`, not the bundle's
-      # `CFBundleExecutable` — see packaging/macos/harmonicon-launcher.sh's
-      # own comment for why a plain double-click needs this wrapper at all.
-      # The `|| true` that used to guard the assets copy is gone deliberately:
-      # it was silently masking a real copy failure into a bundle that
-      # "succeeded" with no assets in it at all.
-      - name: Prepare Package
-        run: |
-          mkdir -p ${{ env.binary }}.app/Contents/MacOS
-          cp target/x86_64-apple-darwin/release/${{ env.binary }} ${{ env.binary }}.app/Contents/MacOS/${{ env.binary }}-bin
-          install -m755 packaging/macos/harmonicon-launcher.sh ${{ env.binary }}.app/Contents/MacOS/${{ env.binary }}
-          sed 's/%%VERSION%%/${{ steps.get_version.outputs.tag }}/g' packaging/macos/Info.plist > ${{ env.binary }}.app/Contents/Info.plist
-          cp -r assets ${{ env.binary }}.app/Contents/MacOS/
-
-      # Ad-hoc signing (no certificate needed): without this, the kernel
-      # refuses to launch the app on Apple Silicon at all (no dialog, no
-      # error — see `macos.yaml`'s own comment on this). This alone doesn't
-      # clear Gatekeeper's separate quarantine check on a real downloaded
-      # release (that needs paid-account notarization, which this project
-      # doesn't have) — a first-time user will likely still need to
-      # right-click → Open, or `xattr -cr` the .app.
-      - name: Ad-hoc code sign the app bundle
-        run: codesign --force --deep --sign - ${{ env.binary }}.app
+      - name: Assemble and sign the macOS apps
+        env:
+          PACKAGE_VERSION: ${{ steps.get_version.outputs.tag }}
+        run: python3 packaging/macos/assemble-bundles.py target/x86_64-apple-darwin/release/harmonicon "$PACKAGE_VERSION" macos-stage
 
       - name: Create .dmg
-        run: hdiutil create -fs HFS+ -volname "${{ env.binary }}" -srcfolder ${{ env.binary }}.app ${{ env.binary }}-macOS-intel.dmg
+        run: hdiutil create -fs HFS+ -volname "Harmonicon" -srcfolder macos-stage ${{ env.binary }}-macOS-intel.dmg
 
       - name: Upload binaries to artifacts
         uses: actions/upload-artifact@v4
@@ -237,22 +218,13 @@ jobs:
         run: |
           cargo build --release --target aarch64-apple-darwin
 
-      # See the Intel job's own comment on the launcher/Info.plist/`|| true`.
-      - name: Prepare Package
-        run: |
-          mkdir -p ${{ env.binary }}.app/Contents/MacOS
-          cp target/aarch64-apple-darwin/release/${{ env.binary }} ${{ env.binary }}.app/Contents/MacOS/${{ env.binary }}-bin
-          install -m755 packaging/macos/harmonicon-launcher.sh ${{ env.binary }}.app/Contents/MacOS/${{ env.binary }}
-          sed 's/%%VERSION%%/${{ steps.get_version.outputs.tag }}/g' packaging/macos/Info.plist > ${{ env.binary }}.app/Contents/Info.plist
-          cp -r assets ${{ env.binary }}.app/Contents/MacOS/
-
-      # See the Intel job's own comment on why this matters most here:
-      # unsigned arm64 binaries are refused by the kernel outright.
-      - name: Ad-hoc code sign the app bundle
-        run: codesign --force --deep --sign - ${{ env.binary }}.app
+      - name: Assemble and sign the macOS apps
+        env:
+          PACKAGE_VERSION: ${{ steps.get_version.outputs.tag }}
+        run: python3 packaging/macos/assemble-bundles.py target/aarch64-apple-darwin/release/harmonicon "$PACKAGE_VERSION" macos-stage
 
       - name: Create .dmg
-        run: hdiutil create -fs HFS+ -volname "${{ env.binary }}-macOS-apple-silicon" -srcfolder ${{ env.binary }}.app ${{ env.binary }}-macOS-apple-silicon.dmg
+        run: hdiutil create -fs HFS+ -volname "Harmonicon" -srcfolder macos-stage ${{ env.binary }}-macOS-apple-silicon.dmg
 
       - name: Upload binaries to artifacts
         uses: actions/upload-artifact@v4

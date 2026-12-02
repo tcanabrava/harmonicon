@@ -58,10 +58,16 @@ jobs:
         run: |
           choco install imagemagick.tool innosetup -y --no-progress
 
-      - name: Make icon.ico
+      - name: Build application and shortcut icons
         shell: pwsh
         run: |
           magick assets/icons/icon.png -define icon:auto-resize=256,128,64,48,32,16 stage/icon.ico
+          if ($LASTEXITCODE -ne 0) { throw "Could not create the Harmonicon icon" }
+          New-Item -ItemType Directory -Force -Path stage/instrument-icons | Out-Null
+          foreach ($image in Get-ChildItem assets/images/instruments -Filter *.png -File) {
+            magick $image.FullName -define icon:auto-resize=256,128,64,48,32,16 "stage/instrument-icons/$($image.BaseName).ico"
+            if ($LASTEXITCODE -ne 0) { throw "Could not create the $($image.BaseName) icon" }
+          }
 
       - name: Build installer
         shell: pwsh

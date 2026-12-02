@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Harmonicon for Harmonica
+Exec=harmonicon --instrument harmonica
+Icon=io.github.tcanabrava.harmonicon.harmonica
+StartupWMClass=io.github.tcanabrava.harmonicon.harmonica
+Terminal=false
+Categories=Game;ArcadeGame;

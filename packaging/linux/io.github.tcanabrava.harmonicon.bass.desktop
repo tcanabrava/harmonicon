@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Harmonicon for Bass
+Exec=harmonicon --instrument bass
+Icon=io.github.tcanabrava.harmonicon.bass
+StartupWMClass=io.github.tcanabrava.harmonicon.bass
+Terminal=false
+Categories=Game;ArcadeGame;

@@ -7,12 +7,13 @@ produces a `harmonicon-setup-<version>.exe` installer. It's built in CI by
 ## What the installer does
 
 - Installs `harmonicon.exe` + the `assets/` folder into `Program Files\Harmonicon`.
-- Creates a Start Menu shortcut (and an optional desktop shortcut) whose
-  **working directory is the install folder** — important, because the game both
-  loads `assets/` next to the executable *and* reads a few files relative to the
-  working directory.
-- Registers an uninstaller and uses `assets/icons/icon.png` (converted to `.ico`)
-  for the installer, shortcuts, and Add/Remove Programs entry.
+- Adds a Start Menu shortcut for the full app and each instrument. The
+  optional desktop shortcut task adds the same set to the desktop.
+- Each edition uses its own icon and passes `--instrument` to the shared
+  executable. All shortcuts start in the installation directory so the game
+  can find its assets.
+- Registers an uninstaller and uses `assets/icons/icon.png` for the installer,
+  full-app shortcut, and Add/Remove Programs entry.
 
 ## Building it (GitHub Actions)
 
@@ -27,7 +28,7 @@ Since you're on Linux, build via Actions:
 
 The workflow: builds `cargo build --release --bin harmonicon` for
 `x86_64-pc-windows-msvc`, stages the exe + assets + `LICENSE.txt`, makes
-`icon.ico` from `assets/icons/icon.png` with ImageMagick, then runs Inno Setup
+the app icon and the instrument shortcut icons with ImageMagick, then runs Inno Setup
 (`ISCC.exe`) on `harmonicon.iss`.
 
 ## Prerequisites in the repo

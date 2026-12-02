@@ -82,6 +82,7 @@ modules:
       - find /app/share/harmonicon/assets -name '*~' -delete
       # Desktop integration (Fixed icon path)
       - install -Dm644 packaging/flatpak/io.github.tcanabrava.harmonicon.desktop -t /app/share/applications
+      - sh packaging/linux/install-launchers.sh /app
       - install -Dm644 packaging/flatpak/io.github.tcanabrava.harmonicon.metainfo.xml -t /app/share/metainfo
       # 512x512 raster icon: `scalable` is for SVG only and flatpak's icon
       # validator caps raster icons at 512x512, so this goes in the matching

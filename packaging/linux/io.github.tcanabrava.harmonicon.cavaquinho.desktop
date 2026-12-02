@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Harmonicon for Cavaquinho
+Exec=harmonicon --instrument cavaquinho
+Icon=io.github.tcanabrava.harmonicon.cavaquinho
+StartupWMClass=io.github.tcanabrava.harmonicon.cavaquinho
+Terminal=false
+Categories=Game;ArcadeGame;

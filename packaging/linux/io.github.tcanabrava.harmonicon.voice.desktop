@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Harmonicon for Voice
+Exec=harmonicon --instrument voice
+Icon=io.github.tcanabrava.harmonicon.voice
+StartupWMClass=io.github.tcanabrava.harmonicon.voice
+Terminal=false
+Categories=Game;ArcadeGame;

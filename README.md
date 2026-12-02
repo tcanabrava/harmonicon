@@ -101,8 +101,15 @@ cargo run --release
 
 Use `cargo run --release -- --instrument violin` to open a single-instrument edition.
 The available names are `harmonica`, `guitar`, `bass`, `cavaquinho`, `piano`,
-`flute`, `clarinet`, `violin`, `viola`, and `voice`. The Flatpak launcher offers an
-action for each edition. All editions share settings and progress with the full app.
+`flute`, `clarinet`, `violin`, `viola`, and `voice`. Flatpak installs an application-menu
+entry for each edition. The Windows installer adds Start Menu shortcuts and can
+also put them on the desktop. On macOS, copy the **Harmonicon** folder from the
+disk image to Applications to keep the edition launchers beside the shared app.
+All editions share settings and progress with the full app.
+
+For a native Linux installation, run `sh packaging/linux/install-launchers.sh`
+after installing `harmonicon` on your PATH. Pass the installation prefix as the
+first argument if it differs from `/usr/local`.
 
 The dev profile builds your code at `opt-level = 1` while compiling all
 dependencies at `opt-level = 3`, so debug builds are already playable.

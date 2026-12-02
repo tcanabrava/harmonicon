@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Harmonicon for Violin
+Exec=harmonicon --instrument violin
+Icon=io.github.tcanabrava.harmonicon.violin
+StartupWMClass=io.github.tcanabrava.harmonicon.violin
+Terminal=false
+Categories=Game;ArcadeGame;

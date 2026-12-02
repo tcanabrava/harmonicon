@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Harmonicon for Clarinet
+Exec=harmonicon --instrument clarinet
+Icon=io.github.tcanabrava.harmonicon.clarinet
+StartupWMClass=io.github.tcanabrava.harmonicon.clarinet
+Terminal=false
+Categories=Game;ArcadeGame;
