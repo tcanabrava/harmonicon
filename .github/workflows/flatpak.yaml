@@ -59,9 +59,9 @@ jobs:
         shell: bash
         run: |
           runtimes=(
-            org.freedesktop.Platform//25.08
-            org.freedesktop.Sdk//25.08
-            org.freedesktop.Sdk.Extension.rust-stable//25.08
+            org.freedesktop.Platform//26.08
+            org.freedesktop.Sdk//26.08
+            org.freedesktop.Sdk.Extension.rust-stable//26.08
           )
           if ! sudo flatpak install -y --noninteractive flathub "${runtimes[@]}"; then
             echo "Retrying the Flathub download without static deltas."

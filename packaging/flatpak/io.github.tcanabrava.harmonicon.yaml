@@ -1,8 +1,8 @@
 # Flatpak manifest for harmonicon.
 #
 # Local build + install:
-#   flatpak install -y flathub org.freedesktop.Platform//24.08 \
-#       org.freedesktop.Sdk//24.08 org.freedesktop.Sdk.Extension.rust-stable//24.08
+#   flatpak install -y flathub org.freedesktop.Platform//26.08 \
+#       org.freedesktop.Sdk//26.08 org.freedesktop.Sdk.Extension.rust-stable//26.08
 #   flatpak-builder --user --install --force-clean build-dir \
 #       packaging/flatpak/io.github.tcanabrava.harmonicon.yaml
 #   flatpak run io.github.tcanabrava.harmonicon
@@ -12,7 +12,7 @@
 # packaging/flatpak/README.md.
 id: io.github.tcanabrava.harmonicon
 runtime: org.freedesktop.Platform
-runtime-version: '25.08'
+runtime-version: '26.08'
 sdk: org.freedesktop.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable

@@ -15,9 +15,9 @@ The app icon is the repo's `assets/icons/icon.png`.
 
 ```sh
 flatpak install -y flathub \
-    org.freedesktop.Platform//24.08 \
-    org.freedesktop.Sdk//24.08 \
-    org.freedesktop.Sdk.Extension.rust-stable//24.08
+    org.freedesktop.Platform//26.08 \
+    org.freedesktop.Sdk//26.08 \
+    org.freedesktop.Sdk.Extension.rust-stable//26.08
 # build tool:
 flatpak install -y flathub org.flatpak.Builder   # or: distro package flatpak-builder
 ```
