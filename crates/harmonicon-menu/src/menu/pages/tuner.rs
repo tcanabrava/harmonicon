@@ -36,7 +36,8 @@ const EXTENDED_GUITAR: &[Tuning] = &[
 ];
 const VIOLIN: &[Tuning] =
     &[Tuning { id: "violin-standard", strings: BowedKind::Violin.open_strings() }];
-const VIOLA: &[Tuning] = &[Tuning { id: "viola-standard", strings: BowedKind::Viola.open_strings() }];
+const VIOLA: &[Tuning] =
+    &[Tuning { id: "viola-standard", strings: BowedKind::Viola.open_strings() }];
 
 /// What the tuner tunes: one of the instruments that has one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -141,7 +142,12 @@ struct SetupChoice {
 }
 impl Default for SetupChoice {
     fn default() -> Self {
-        Self { family: TunerFamily::Fretted(FrettedKind::Guitar), preset: 0, capo: 0, layout: PegLayout::default() }
+        Self {
+            family: TunerFamily::Fretted(FrettedKind::Guitar),
+            preset: 0,
+            capo: 0,
+            layout: PegLayout::default(),
+        }
     }
 }
 #[derive(Component)]

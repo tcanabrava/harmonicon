@@ -130,8 +130,11 @@ fn spawn_card(
     icon: Handle<Image>,
     palette: Palette,
 ) -> Entity {
-    let (base, border) =
-        if selected { (palette.selected, palette.accent) } else { (palette.control, palette.border) };
+    let (base, border) = if selected {
+        (palette.selected, palette.accent)
+    } else {
+        (palette.control, palette.border)
+    };
     let mut card = commands.spawn((
         InstrumentCard(kind),
         WidgetButton,

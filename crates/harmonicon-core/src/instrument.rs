@@ -348,14 +348,13 @@ impl LaneLayout {
             PlayPosition::Fingerboard(a) => usize::from(a.string.saturating_sub(1)).min(last),
             PlayPosition::Fingering(FingeringAssignment { note, .. })
             | PlayPosition::Key(note)
-            | PlayPosition::Sung(note) => {
-                self.lanes
-                    .iter()
-                    .enumerate()
-                    .filter_map(|(i, l)| Some((i, l.pitch?)))
-                    .min_by_key(|&(_, pitch)| pitch.abs_diff(*note))
-                    .map_or(0, |(i, _)| i)
-            }
+            | PlayPosition::Sung(note) => self
+                .lanes
+                .iter()
+                .enumerate()
+                .filter_map(|(i, l)| Some((i, l.pitch?)))
+                .min_by_key(|&(_, pitch)| pitch.abs_diff(*note))
+                .map_or(0, |(i, _)| i),
         }
     }
 

@@ -11,8 +11,8 @@ use bevy::ui_widgets::Activate;
 use harmonicon_app::app::AppState;
 use harmonicon_core::instrument::InstrumentKind;
 use harmonicon_gameplay::gameplay::note_trainer::NoteTrainer;
-use harmonicon_platform::settings::MyInstruments;
 use harmonicon_platform::localization::{Localization, LocalizationExt};
+use harmonicon_platform::settings::MyInstruments;
 use harmonicon_platform::theme::LoadedTheme;
 
 use crate::menu::pages::tuner::tuner_family;

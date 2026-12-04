@@ -32,7 +32,7 @@ gix = { version = "0.87", default-features = false, features = [
 # including the Android cross-compile. `ring` builds with just a C compiler;
 # `git::ensure_crypto_provider` installs it before the first connection.
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider"] }
-rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "aws_lc_rs"] }
 
 [dev-dependencies]
 tempfile = "3"

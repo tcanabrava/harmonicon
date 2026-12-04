@@ -71,7 +71,9 @@ fn fetch_err(e: impl std::fmt::Display) -> SyncError {
 /// connection. Installing twice is refused harmlessly, which is why the
 /// result is ignored.
 fn ensure_crypto_provider() {
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    rustls::crypto::aws_lc_rs::default_provider()
+        .install_default()
+        .expect("Failed to install default rustls CryptoProvider");
 }
 
 /// The commit `spec`'s ref currently points at on the remote, as hex. Asks

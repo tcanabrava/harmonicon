@@ -292,15 +292,9 @@ pub(crate) fn setup_artist_list(
             TextColor({Color::srgb(0.65, 0.70, 0.80)})
         })
         .id();
-    commands.entity(content).add_children(&[
-        updates,
-        search_row,
-        empty,
-        sort_row,
-        list_frame,
-        preview,
-        hints,
-    ]);
+    commands
+        .entity(content)
+        .add_children(&[updates, search_row, empty, sort_row, list_frame, preview, hints]);
     spawn_back_button(
         &mut commands,
         header,

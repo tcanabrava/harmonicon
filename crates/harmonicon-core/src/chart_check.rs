@@ -288,8 +288,7 @@ fn voice_event_problem(
     let Some(midi) = note_to_midi(note).and_then(|m| u8::try_from(m).ok()) else {
         return Some(format!("{note} is not a note"));
     };
-    (!voice.has(midi))
-        .then(|| format!("{note} is outside a {} range", voice.voice_type.slug()))
+    (!voice.has(midi)).then(|| format!("{note} is outside a {} range", voice.voice_type.slug()))
 }
 
 fn piano_event_problem(

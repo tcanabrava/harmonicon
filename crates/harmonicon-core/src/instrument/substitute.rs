@@ -366,7 +366,7 @@ mod tests {
     }
 
     #[test]
-        fn a_smaller_keyboard_drops_only_the_keys_it_lacks() {
+    fn a_smaller_keyboard_drops_only_the_keys_it_lacks() {
         use super::super::piano::Piano;
         let mut chart =
             chart(include_str!("../../../harmonicon-song/tests/fixtures/piano-chords.harpchart"));
