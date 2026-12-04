@@ -1,5 +1,30 @@
 # Changelog
 
+## v0.0.18 — 2026-12-04
+
+- Initialize the AWS-LC provider once
+- Prevent pack clones from hanging during TLS setup
+- Fix linter errors
+- Add post quantum crypto, and format code
+- Upgrade libraries
+- Package separate desktop launchers for each instrument
+- Add launchers for all supported instruments
+- Build the song part picker after refreshing its menu
+- Add a harmonica-only launcher
+- Update libraries
+- Inherit the workspace lints in harmonicon-android
+- Split the staff's meter and bar map out of music_score
+- Add the singing voice as an instrument
+- Keep staff pickers legible on the light theme
+- Add violin and viola tuners
+- Tune only the chosen instrument, and only when it has a tuner
+- Follow the light theme on the Note Trainer's staff and fretboard
+- Fix the Song Editor's New button panicking with B0002
+- Document the single chosen instrument for contributors
+- Choose the instrument once, on a Select Instrument screen
+- Follow the theme on the Note Trainer's scroll and hold tracks
+- Follow the light theme on the harmonica trainer's panels
+
 ## v0.0.17 — 2026-11-24
 
 - Declare microphone use in macOS app bundles
