@@ -66,12 +66,14 @@ fn fetch_err(e: impl std::fmt::Display) -> SyncError {
     SyncError::Fetch(e.to_string())
 }
 
-/// rustls is built without a default crypto provider (see this crate's
-/// `Cargo.toml`), so one must be installed before the first https
-/// connection. Installing twice is refused harmlessly, which is why the
-/// result is ignored.
+/// Select AWS-LC before the first HTTPS connection. The default is
+/// process-wide, so all pack operations share this initialization.
 fn ensure_crypto_provider() {
-    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+    static INSTALL: std::sync::Once = std::sync::Once::new();
+    INSTALL.call_once(|| {
+        // An embedding application may already have set the default.
+        drop(rustls::crypto::aws_lc_rs::default_provider().install_default());
+    });
 }
 
 /// The commit `spec`'s ref currently points at on the remote, as hex. Asks

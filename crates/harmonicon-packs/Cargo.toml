@@ -27,10 +27,8 @@ gix = { version = "0.87", default-features = false, features = [
     "sha1",
 ] }
 
-# TLS for gix's https transport. reqwest's plain `rustls` feature picks the
-# aws-lc crypto provider, whose C build needs cmake on every target,
-# including the Android cross-compile. `ring` builds with just a C compiler;
-# `git::ensure_crypto_provider` installs it before the first connection.
+# TLS for gix's HTTPS transport. `git::ensure_crypto_provider` selects AWS-LC
+# once for the process before the first connection.
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "aws_lc_rs"] }
 
