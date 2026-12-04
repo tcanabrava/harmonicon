@@ -608,23 +608,6 @@ pub(super) fn check_chart_instrument(
     super::instrument_ui::check_document_instrument(kind.unwrap_or_default(), mine, loc)
 }
 
-#[cfg(test)]
-mod launcher_tests {
-    use super::*;
-    use serde_json::json;
-
-    #[test]
-    fn a_harmonica_session_allows_legacy_harp_charts_and_rejects_other_instruments() {
-        let loc = Localization::new();
-        let mine = MyInstruments { fixed_instrument: Some(InstrumentKind::Harmonica), ..default() };
-        let harp = json!({"harmonica": {"type": "diatonic"}});
-        let guitar = json!({"instrument": {"type": "guitar"}});
-        assert!(check_chart_instrument(&harp, &mine, &loc).is_ok());
-        assert!(check_chart_instrument(&guitar, &mine, &loc).is_err());
-        assert!(check_chart_instrument(&guitar, &MyInstruments::default(), &loc).is_ok());
-    }
-}
-
 /// Features accepted by gameplay but not faithfully represented by the
 /// editor's current grid model. Refusing these charts is safer than opening
 /// them successfully and silently erasing their meaning on the next save.
@@ -863,4 +846,21 @@ pub(super) fn safe_path_segment(s: &str) -> String {
         }
     }
     segment
+}
+
+#[cfg(test)]
+mod launcher_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn a_harmonica_session_allows_legacy_harp_charts_and_rejects_other_instruments() {
+        let loc = Localization::new();
+        let mine = MyInstruments { fixed_instrument: Some(InstrumentKind::Harmonica), ..default() };
+        let harp = json!({"harmonica": {"type": "diatonic"}});
+        let guitar = json!({"instrument": {"type": "guitar"}});
+        assert!(check_chart_instrument(&harp, &mine, &loc).is_ok());
+        assert!(check_chart_instrument(&guitar, &mine, &loc).is_err());
+        assert!(check_chart_instrument(&guitar, &MyInstruments::default(), &loc).is_ok());
+    }
 }
