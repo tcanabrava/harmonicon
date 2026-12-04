@@ -71,9 +71,7 @@ fn fetch_err(e: impl std::fmt::Display) -> SyncError {
 /// connection. Installing twice is refused harmlessly, which is why the
 /// result is ignored.
 fn ensure_crypto_provider() {
-    rustls::crypto::aws_lc_rs::default_provider()
-        .install_default()
-        .expect("Failed to install default rustls CryptoProvider");
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
 }
 
 /// The commit `spec`'s ref currently points at on the remote, as hex. Asks
@@ -191,10 +189,12 @@ fn clone_shallow(
 ) -> Result<String, SyncError> {
     let stop = AtomicBool::new(false);
     let too_large = AtomicBool::new(false);
-    let done = AtomicBool::new(false);
     let result = std::thread::scope(|scope| {
-        scope.spawn(|| {
-            while !done.load(Ordering::Relaxed) {
+        let (done, completion) = std::sync::mpsc::channel::<()>();
+        let stop = &stop;
+        let too_large = &too_large;
+        scope.spawn(move || {
+            loop {
                 if should_interrupt.load(Ordering::Relaxed) {
                     stop.store(true, Ordering::Relaxed);
                 }
@@ -202,11 +202,17 @@ fn clone_shallow(
                     too_large.store(true, Ordering::Relaxed);
                     stop.store(true, Ordering::Relaxed);
                 }
-                std::thread::sleep(STAGING_POLL);
+                // The sender also drops during unwinding, so a panic in
+                // fetch_and_checkout cannot strand the scoped watcher.
+                if completion.recv_timeout(STAGING_POLL)
+                    != Err(std::sync::mpsc::RecvTimeoutError::Timeout)
+                {
+                    break;
+                }
             }
         });
-        let result = fetch_and_checkout(url, git_ref, dest, &stop);
-        done.store(true, Ordering::Relaxed);
+        let result = fetch_and_checkout(url, git_ref, dest, stop);
+        drop(done);
         result
     });
     if too_large.load(Ordering::Relaxed) || tree_bytes(dest) > disk_limit {
