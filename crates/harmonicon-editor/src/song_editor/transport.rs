@@ -139,6 +139,7 @@ pub(super) fn spawn_file_buttons(
                 confirm.write(OpenConfirmDialog {
                     purpose: LOAD_REPLACES_DOCUMENT,
                     message: loc.msg("editor-load-replace-warning").to_string(),
+                    auto_decline_secs: None,
                 });
             } else {
                 open.write(load_request(&state, &loc));

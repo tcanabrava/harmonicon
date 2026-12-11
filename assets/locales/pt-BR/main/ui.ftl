@@ -191,8 +191,9 @@ options-reduced-motion-tooltip = Para o movimento decorativo da pista — o pulo
 options-zoom = Zoom
 options-music = Música
 options-metronome = Metrônomo
-options-zoom-tooltip = Ajusta o tamanho de toda a interface.
+options-zoom-tooltip = Ajusta o tamanho de toda a interface. Limitado pelo tamanho da janela, para que a tela continue utilizável.
 options-zoom-label = {$percent}%
+options-zoom-keep = Manter este nível de zoom?
 options-pitch-detect = Detecção de tom
 options-microphone = Microfone
 options-microphone-tooltip = De qual dispositivo de entrada captar sua gaita.
@@ -936,6 +937,7 @@ dialog-overwrite = Substituir o arquivo existente {$path}?
 sync-continue = Continuar sem os pacotes ausentes
 dialog-yes = Sim
 dialog-no = Não
+dialog-auto-decline = Revertendo em {$seconds} s…
 
 # Personal song ratings and latest gameplay accuracy.
 song-sort-rating = Minha avaliação

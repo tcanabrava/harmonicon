@@ -203,6 +203,7 @@ fn run_game(fixed_instrument: Option<InstrumentKind>) {
         harmonicon_ui::dialogs::tab_bar::TabBarPlugin,
         harmonicon_ui::dialogs::text_input::TextInputPlugin,
         harmonicon_ui::dialogs::tooltip::TooltipPlugin,
+        harmonicon_ui::dialogs::ui_scale::UiScaleLimitPlugin,
     ));
 
     // The game's version and the lesson format meet only here, which is why

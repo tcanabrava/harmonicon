@@ -50,7 +50,8 @@ pub struct OptionsPlugin;
 
 impl Plugin for OptionsPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(OnEnter(MenuPage::Options), setup_options_menu)
+        app.init_resource::<PendingZoomRevert>()
+            .add_systems(OnEnter(MenuPage::Options), setup_options_menu)
             .add_systems(OnExit(MenuPage::Options), cleanup_menu)
             // Keep each slider's own SliderValue in sync as it's dragged or
             // stepped, so keyboard adjustment works from the current value.
@@ -67,9 +68,11 @@ impl Plugin for OptionsPlugin {
                     sync_mic_combobox,
                     update_zoom_slider_visuals,
                     sync_zoom_slider_from_ui_scale,
+                    sync_zoom_slider_range,
                 )
                     .run_if(in_state(MenuPage::Options)),
-            );
+            )
+            .add_systems(Update, resolve_zoom_confirm);
     }
 }
 
@@ -147,6 +150,7 @@ fn setup_options_menu(
     action_button_style: Res<harmonicon_platform::settings::ActionButtonStyle>,
     my_instruments: Res<harmonicon_platform::settings::MyInstruments>,
     ui_scale: Res<UiScale>,
+    ui_scale_limit: Res<harmonicon_ui::dialogs::ui_scale::UiScaleLimit>,
 ) {
     let (root, header, page_root) = spawn_menu_root(
         &mut commands,
@@ -216,6 +220,7 @@ fn setup_options_menu(
         reduced_motion,
         *action_button_style,
         ui_scale.0,
+        ui_scale_limit.0,
     );
     spawn_right_column(&mut commands, right_layout, &loc);
     instruments::spawn_my_instruments(
@@ -241,6 +246,7 @@ fn spawn_left_column(
     reduced_motion: Res<harmonicon_platform::settings::ReducedMotion>,
     action_button_style: harmonicon_platform::settings::ActionButtonStyle,
     ui_scale: f32,
+    ui_scale_limit: f32,
 ) {
     spawn_mic_banner(commands, parent, &mic_status, loc);
     spawn_volume_slider(
@@ -287,7 +293,7 @@ fn spawn_left_column(
     spawn_fullscreen_toggle(commands, parent, fullscreen.0, loc);
     spawn_colorblind_palette_toggle(commands, parent, colorblind_palette.0, loc);
     spawn_reduced_motion_toggle(commands, parent, reduced_motion.0, loc);
-    spawn_zoom_slider(commands, parent, ui_scale, loc);
+    spawn_zoom_slider(commands, parent, ui_scale, ui_scale_limit, loc);
     spawn_action_button_style_combobox(commands, parent, page_root, loc, action_button_style);
 }
 

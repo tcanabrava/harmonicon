@@ -461,6 +461,7 @@ fn spawn_row(
                     message: String::from(
                         loc.msg_args("content-confirm-remove", &[("name", shown_name.clone())]),
                     ),
+                    auto_decline_secs: None,
                 });
             },
         ));
@@ -486,6 +487,7 @@ fn update_action(
             message: loc
                 .msg_args("content-confirm-update", &[("name", shown_name.clone())])
                 .to_string(),
+            auto_decline_secs: None,
         });
     }
 }

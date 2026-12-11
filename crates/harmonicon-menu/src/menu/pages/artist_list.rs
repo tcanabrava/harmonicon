@@ -488,6 +488,7 @@ fn request_song_delete(
     open.write(OpenConfirmDialog {
         purpose: DELETE_SONG,
         message: loc.msg_args("song-confirm-delete", &[("name", name)]).to_string(),
+        auto_decline_secs: None,
     });
 }
 

@@ -33,7 +33,12 @@
   shrinks — just immediately, without the movement into it — and the hit
   line never moves either way. On the skill tree, opening or closing a
   unit snaps straight to the new layout instead of animating.
-- **Zoom** — scales the whole interface.
+- **Zoom** — scales the whole interface. How far it goes depends on the
+  window: it always leaves at least a 1280×720 screen's worth of room, so
+  on a 1920×1080 window it stops at 150%, and never passes 200%. After
+  each change the game asks whether to keep it; if you don't answer
+  within 15 seconds (or press `Esc`, or choose No), the previous zoom
+  comes back.
 - **Theme** — opens the [theme picker](themes.md).
 - **Lessons & songs** — where your lessons and songs come from, and
   their updates: see [Lessons & Songs](content-sources.md).

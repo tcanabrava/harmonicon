@@ -191,8 +191,9 @@ options-reduced-motion-tooltip = Detiene el movimiento decorativo de la pista �
 options-zoom = Zoom
 options-music = Música
 options-metronome = Metrónomo
-options-zoom-tooltip = Ajusta el tamaño de toda la interfaz.
+options-zoom-tooltip = Ajusta el tamaño de toda la interfaz. Limitado por el tamaño de la ventana, para que la pantalla siga siendo usable.
 options-zoom-label = {$percent}%
+options-zoom-keep = ¿Mantener este nivel de zoom?
 options-pitch-detect = Detección de tono
 options-microphone = Micrófono
 options-microphone-tooltip = De qué dispositivo de entrada capturar tu armónica.
@@ -938,6 +939,7 @@ dialog-overwrite = ¿Reemplazar el archivo existente {$path}?
 sync-continue = Continuar sin los paquetes que faltan
 dialog-yes = Sí
 dialog-no = No
+dialog-auto-decline = Revirtiendo en {$seconds} s…
 
 # Personal song ratings and latest gameplay accuracy.
 song-sort-rating = Mi valoración

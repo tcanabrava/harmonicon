@@ -193,8 +193,9 @@ options-reduced-motion-tooltip = Still the decorative motion on the highway — 
 options-zoom = Zoom
 options-music = Music
 options-metronome = Metronome
-options-zoom-tooltip = Scale the whole UI up or down.
+options-zoom-tooltip = Scale the whole UI up or down. Limited by the window size, so the screen always stays usable.
 options-zoom-label = {$percent}%
+options-zoom-keep = Keep this zoom level?
 options-pitch-detect = Pitch detect
 options-microphone = Microphone
 options-microphone-tooltip = Which input device to capture your harmonica from.
@@ -939,6 +940,7 @@ dialog-overwrite = Replace the existing file {$path}?
 sync-continue = Continue without missing packs
 dialog-yes = Yes
 dialog-no = No
+dialog-auto-decline = Reverting in {$seconds} s…
 
 # Personal song ratings and latest gameplay accuracy.
 song-sort-rating = My rating

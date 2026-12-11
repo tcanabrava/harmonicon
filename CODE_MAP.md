@@ -54,8 +54,8 @@ Open work: `PLAN.md` (ordered), `TODO.md`, `ROADMAP.md`. Designs: `docs/*_plan.m
 - `src/bin/port_part.rs` (334) — `port-part`: writes a guitar, flute, piano or voice part from a harmonica chart, for a song folder that has only the harmonica's.
 - `src/bin/validate_pack.rs` (148) — Checks a lesson or song pack the way this build of the game will read it.
 - `src/dev_capture.rs` (189) — Dev-only screen capture, driven from *outside* the running game over the Bevy Remote Protocol (`bevy_remote`, JSON-RPC on `127.0.0.1:15702`).
-- `src/lib.rs` (233) — The composition root: every plugin the game is assembled from, and the `run()` that starts it.
-- `src/main.rs` (8) — Desktop entry point.
+- `src/lib.rs` (256) — The composition root: every plugin the game is assembled from, and the `run()` that starts it.
+- `src/main.rs` (64) — Desktop entry point.
 
 ### harmonicon-android
 
@@ -92,13 +92,13 @@ Open work: `PLAN.md` (ordered), `TODO.md`, `ROADMAP.md`. Designs: `docs/*_plan.m
 ### harmonicon-core
 
 - `crates/harmonicon-core/src/chart.rs` (1256) — (no `//!` header)
-- `crates/harmonicon-core/src/chart_check.rs` (349) — The rules a chart must follow that the schema can't state: its tempo and meter maps run in tick order, its scoring windows nest, and its events fit t…
+- `crates/harmonicon-core/src/chart_check.rs` (348) — The rules a chart must follow that the schema can't state: its tempo and meter maps run in tick order, its scoring windows nest, and its events fit t…
 - `crates/harmonicon-core/src/config_file.rs` (122) — Atomic writes for persisted settings, profiles, and editor documents.
 - `crates/harmonicon-core/src/harmonica.rs` (854) — (no `//!` header)
 - `crates/harmonicon-core/src/harmonica/summary.rs` (69) — A harmonica's one-line description, as parts a UI can word in the player's language and as the English join used by logs and tests.
 - `crates/harmonicon-core/src/harmonica_constraints.rs` (377) — Post-detection harmonica-constraint filtering — the "Harmonica Constraint Solver" stage from `Harmonicon Note Detection Roadmap.md` (repo root): a ha…
 - `crates/harmonicon-core/src/harp_remap.rs` (298) — Playing a chart on a harmonica other than the one it was written for.
-- `crates/harmonicon-core/src/instrument.rs` (893) — The instrument a chart is played on, behind one interface.
+- `crates/harmonicon-core/src/instrument.rs` (892) — The instrument a chart is played on, behind one interface.
 - `crates/harmonicon-core/src/instrument/adapters/bowed.rs` (33) — (no `//!` header)
 - `crates/harmonicon-core/src/instrument/adapters/fretted.rs` (31) — (no `//!` header)
 - `crates/harmonicon-core/src/instrument/adapters/harmonica.rs` (24) — (no `//!` header)
@@ -116,7 +116,7 @@ Open work: `PLAN.md` (ordered), `TODO.md`, `ROADMAP.md`. Designs: `docs/*_plan.m
 - `crates/harmonicon-core/src/instrument/guitar/fingering.rs` (165) — Choosing where a whole part is played on the neck.
 - `crates/harmonicon-core/src/instrument/piano.rs` (79) — A piano: a keyboard of so many keys, every key one pitch.
 - `crates/harmonicon-core/src/instrument/substitute.rs` (398) — A chart played on the instrument the player holds rather than the one it was written for: a guitar in another tuning, a flute with the other foot joi…
-- `crates/harmonicon-core/src/instrument/voice.rs` (137) — A singing voice.
+- `crates/harmonicon-core/src/instrument/voice.rs` (129) — A singing voice.
 - `crates/harmonicon-core/src/instrument/wind.rs` (195) — Shared wind fingering vocabulary.
 - `crates/harmonicon-core/src/lib.rs` (40) — Harmonicon's pure-logic core: no Bevy, no ECS, no I/O beyond a couple of plain file writes.
 - `crates/harmonicon-core/src/lyrics.rs` (300) — A chart's lyrics as karaoke lines: which syllables make up each line, and how far through them the singer is at a given moment.
@@ -155,7 +155,7 @@ Open work: `PLAN.md` (ordered), `TODO.md`, `ROADMAP.md`. Designs: `docs/*_plan.m
 - `crates/harmonicon-editor/src/song_editor/clipboard.rs` (80) — Ctrl+C/Ctrl+V for the note grid: `NoteClipboard` holds the last copied notes verbatim (hole, pitch, direction, expression — everything except their i…
 - `crates/harmonicon-editor/src/song_editor/debug_record.rs` (486) — Dev-only ("--features dev") debugging aid — never wired up outside it, see `mod.rs`'s conditional `mod debug_record;`.
 - `crates/harmonicon-editor/src/song_editor/details_fields.rs` (76) — Registry of song-level rows in the Details form.
-- `crates/harmonicon-editor/src/song_editor/document_picker.rs` (167) — New-document flow, independent of any instrument's note representation.
+- `crates/harmonicon-editor/src/song_editor/document_picker.rs` (168) — New-document flow, independent of any instrument's note representation.
 - `crates/harmonicon-editor/src/song_editor/expected_notes.rs` (619) — Dev-only ("--features dev") benchmark-authoring workflow — never wired up outside it, see `mod.rs`'s conditional `mod expected_notes;`.
 - `crates/harmonicon-editor/src/song_editor/flute_note.rs` (268) — Adapter for flute notes on the shared grid, the counterpart of `harmonica_note.rs` and `guitar_note.rs`.
 - `crates/harmonicon-editor/src/song_editor/fretting_controls.rs` (212) — Author fretting-hand instructions on the selected note.
@@ -164,20 +164,20 @@ Open work: `PLAN.md` (ordered), `TODO.md`, `ROADMAP.md`. Designs: `docs/*_plan.m
 - `crates/harmonicon-editor/src/song_editor/guitar_note.rs` (362) — Adapter for guitar notes on the shared grid, the counterpart of `harmonica_note.rs`.
 - `crates/harmonicon-editor/src/song_editor/guitar_setup.rs` (445) — Guitar setup edits are atomic, undoable, and retain authored fret positions.
 - `crates/harmonicon-editor/src/song_editor/harmonica_note.rs` (71) — Adapter for the existing harmonica grid and its editing tools.
-- `crates/harmonicon-editor/src/song_editor/harpchart.rs` (832) — (no `//!` header)
+- `crates/harmonicon-editor/src/song_editor/harpchart.rs` (866) — (no `//!` header)
 - `crates/harmonicon-editor/src/song_editor/instrument_adapter.rs` (154) — The editor's single family registration point.
 - `crates/harmonicon-editor/src/song_editor/instrument_chart.rs` (303) — Instrument-specific event encoding at the editor's document boundary.
-- `crates/harmonicon-editor/src/song_editor/instrument_ui.rs` (150) — Editor document capabilities and instrument-specific form adapters.
+- `crates/harmonicon-editor/src/song_editor/instrument_ui.rs` (169) — Editor document capabilities and instrument-specific form adapters.
 - `crates/harmonicon-editor/src/song_editor/interaction.rs` (911) — (no `//!` header)
 - `crates/harmonicon-editor/src/song_editor/legend.rs` (248) — The song editor's color legend and visibility control.
-- `crates/harmonicon-editor/src/song_editor/lesson_form.rs` (529) — The lesson-only metadata panel (shown while `ContentKind::Lesson` is active) and `lesson.json` save/load — the `ContentKind::Lesson` sibling of `harp…
+- `crates/harmonicon-editor/src/song_editor/lesson_form.rs` (535) — The lesson-only metadata panel (shown while `ContentKind::Lesson` is active) and `lesson.json` save/load — the `ContentKind::Lesson` sibling of `harp…
 - `crates/harmonicon-editor/src/song_editor/loop_settings.rs` (17) — (no `//!` header)
 - `crates/harmonicon-editor/src/song_editor/material.rs` (36) — (no `//!` header)
 - `crates/harmonicon-editor/src/song_editor/meta_form.rs` (872) — Chart metadata fields, MIDI import controls, and hole labels.
 - `crates/harmonicon-editor/src/song_editor/metadata_sync.rs` (243) — Keeps the two metadata stores that live *beside* the notes in step with bulk edits to the notes themselves.
 - `crates/harmonicon-editor/src/song_editor/metronome.rs` (423) — A click track for Record/Play/Practice, reusing `gameplay:: metronome_overlay`'s pure tick math, shared click-audio resources (`MetronomeSounds`), an…
 - `crates/harmonicon-editor/src/song_editor/midi_import.rs` (819) — Imports a MIDI file's track into the note grid as `GridNote`s in memory (destination is `EditorState`, not disk), generalized to whatever harmonica k…
-- `crates/harmonicon-editor/src/song_editor/mod.rs` (428) — Song authoring in a note grid (`AppState::SongEditor2`).
+- `crates/harmonicon-editor/src/song_editor/mod.rs` (425) — Song authoring in a note grid (`AppState::SongEditor2`).
 - `crates/harmonicon-editor/src/song_editor/mod_panel.rs` (696) — The editor's scrollable tool sidebar, built from button helpers in `super::panel_widgets`.
 - `crates/harmonicon-editor/src/song_editor/music_score_bridge.rs` (201) — Converts editor notes and playhead ticks for the shared music score.
 - `crates/harmonicon-editor/src/song_editor/note_edit.rs` (29) — Shared note-edit constraints, independent of any teaching instrument.
@@ -198,9 +198,9 @@ Open work: `PLAN.md` (ordered), `TODO.md`, `ROADMAP.md`. Designs: `docs/*_plan.m
 - `crates/harmonicon-editor/src/song_editor/scroll.rs` (102) — The song editor's vertically-scrollable form area: the meta form, the lesson form, and the status bar — everything *below* the fixed grid/mod- panel…
 - `crates/harmonicon-editor/src/song_editor/selected_metadata.rs` (212) — Selected-note phrase labels and expression depth editing.
 - `crates/harmonicon-editor/src/song_editor/state.rs` (1132) — (no `//!` header)
-- `crates/harmonicon-editor/src/song_editor/timeline.rs` (496) — The timeline ruler's Select, Erase, Remove, Tempo, Meter, Repeat, Ending and Record seek interactions.
+- `crates/harmonicon-editor/src/song_editor/timeline.rs` (500) — The timeline ruler's Select, Erase, Remove, Tempo, Meter, Repeat, Ending and Record seek interactions.
 - `crates/harmonicon-editor/src/song_editor/timeline_overlay.rs` (187) — The timeline tools' rendering half: the persistent split-line/highlight overlay entities and the per-frame pass that redraws them from `TimelineSelec…
-- `crates/harmonicon-editor/src/song_editor/transport.rs` (445) — Editor file, playback, practice, and recording controls, built with `panel_widgets`' shared button helpers.
+- `crates/harmonicon-editor/src/song_editor/transport.rs` (446) — Editor file, playback, practice, and recording controls, built with `panel_widgets`' shared button helpers.
 - `crates/harmonicon-editor/src/song_editor/transpose.rs` (205) — Transposing placed notes by semitones on the harp the chart is written for.
 - `crates/harmonicon-editor/src/song_editor/ui.rs` (1095) — (no `//!` header)
 - `crates/harmonicon-editor/src/song_editor/undo.rs` (435) — Undo/redo for the note grid — `Ctrl+Z`/`Ctrl+Y` (see `interaction::handle_undo_redo`) step through a history of the editor's *content*: notes, timing…
@@ -258,7 +258,7 @@ Open work: `PLAN.md` (ordered), `TODO.md`, `ROADMAP.md`. Designs: `docs/*_plan.m
 - `crates/harmonicon-gameplay/src/gameplay/note_trainer/flute_setup.rs` (186) — Keep the trainer's playable range and fingering chart on the player's flute.
 - `crates/harmonicon-gameplay/src/gameplay/note_trainer/layout.rs` (424) — (no `//!` header)
 - `crates/harmonicon-gameplay/src/gameplay/note_trainer/piano.rs` (141) — Full keyboard and conservative, explicitly suggested five-finger positions.
-- `crates/harmonicon-gameplay/src/gameplay/note_trainer/pitch_picker.rs` (266) — Select drill targets on a staff, using the family's practice range.
+- `crates/harmonicon-gameplay/src/gameplay/note_trainer/pitch_picker.rs` (264) — Select drill targets on a staff, using the family's practice range.
 - `crates/harmonicon-gameplay/src/gameplay/note_trainer/selection.rs` (336) — Choosing a musical target without stepping through a long drill sequence.
 - `crates/harmonicon-gameplay/src/gameplay/note_trainer/teaching.rs` (124) — The trainer's notation and instrument guides, driven by its current drill.
 - `crates/harmonicon-gameplay/src/gameplay/notes.rs` (909) — The chart note model: `ScheduledNote`/`SongNotes` (score state, kept as plain data rather than ECS components — see the doc comment on `ScheduledNote…
@@ -321,36 +321,36 @@ Open work: `PLAN.md` (ordered), `TODO.md`, `ROADMAP.md`. Designs: `docs/*_plan.m
 ### harmonicon-menu
 
 - `crates/harmonicon-menu/src/lib.rs` (6) — Menu pages, routing, and shared page scaffolding.
-- `crates/harmonicon-menu/src/menu/mod.rs` (210) — The menu shell: plugin wiring only.
-- `crates/harmonicon-menu/src/menu/pages/artist_list.rs` (1850) — Unified song catalog with sorting and filtering.
+- `crates/harmonicon-menu/src/menu/mod.rs` (213) — The menu shell: plugin wiring only.
+- `crates/harmonicon-menu/src/menu/pages/artist_list.rs` (1845) — Unified song catalog with sorting and filtering.
 - `crates/harmonicon-menu/src/menu/pages/artist_list/personal.rs` (146) — Personal catalog columns: clickable ratings, mastery, and play counts.
 - `crates/harmonicon-menu/src/menu/pages/calibration.rs` (876) — Latency calibration from note attacks played against metronome beats.
-- `crates/harmonicon-menu/src/menu/pages/content_sources.rs` (629) — Options → Lessons & songs: the configured lesson and song repositories, what state each is in, and the controls to check, update, add and remove them…
+- `crates/harmonicon-menu/src/menu/pages/content_sources.rs` (631) — Options → Lessons & songs: the configured lesson and song repositories, what state each is in, and the controls to check, update, add and remove them…
 - `crates/harmonicon-menu/src/menu/pages/content_sync.rs` (240) — The first-run download screen (`AppState::Syncing`): shown only while a configured lesson or song pack has never been downloaded, since the game has…
 - `crates/harmonicon-menu/src/menu/pages/credits.rs` (278) — Scrolling credits on a plain background.
-- `crates/harmonicon-menu/src/menu/pages/harp_check.rs` (1008) — "Which harmonica are you holding?" — or which tuning is the guitar in, which foot joint has the flute — shown after picking a song, before it loads.
+- `crates/harmonicon-menu/src/menu/pages/harp_check.rs` (1024) — "Which harmonica are you holding?" — or which tuning is the guitar in, which foot joint has the flute — shown after picking a song, before it loads.
 - `crates/harmonicon-menu/src/menu/pages/help_about.rs` (132) — Help menu: documentation, Tutorial, first-time setup, and Credits.
-- `crates/harmonicon-menu/src/menu/pages/instrument_select.rs` (209) — Select Instrument: a grid of every instrument the game teaches, each a card with its picture and name.
+- `crates/harmonicon-menu/src/menu/pages/instrument_select.rs` (212) — Select Instrument: a grid of every instrument the game teaches, each a card with its picture and name.
 - `crates/harmonicon-menu/src/menu/pages/jam_generate.rs` (485) — Generated Jam Session setup: pick a key and tempo, then start an looping synthesized 12-bar backing (`harmonicon_jam::jam::backing`) without first pi…
-- `crates/harmonicon-menu/src/menu/pages/jam_session.rs` (59) — The "Jam Session" choice: pick a real song (`ArtistList`) or synthesize one (`JamGenerate` — see `pages::jam_generate`).
-- `crates/harmonicon-menu/src/menu/pages/main_menu.rs` (65) — The main menu: the chosen instrument (which reopens Select Instrument), Play, Options, Help, and — everywhere but the browser — Quit.
+- `crates/harmonicon-menu/src/menu/pages/jam_session.rs` (66) — The "Jam Session" choice: pick a real song (`ArtistList`) or synthesize one (`JamGenerate` — see `pages::jam_generate`).
+- `crates/harmonicon-menu/src/menu/pages/main_menu.rs` (73) — The main menu: the chosen instrument (which reopens Select Instrument), Play, Options, Help, and — everywhere but the browser — Quit.
 - `crates/harmonicon-menu/src/menu/pages/mod.rs` (27) — One file per top-level menu page.
-- `crates/harmonicon-menu/src/menu/pages/options/instruments.rs` (303) — The Options page's "My instruments" section: the guitar's tuning and capo, the flute's foot joint and how a flute part is drawn, the singer's voice t…
+- `crates/harmonicon-menu/src/menu/pages/options/instruments.rs` (331) — The Options page's "My instruments" section: the guitar's tuning and capo, the flute's foot joint and how a flute part is drawn, the singer's voice t…
 - `crates/harmonicon-menu/src/menu/pages/options/microphone.rs` (297) — The microphone picker and the status banner beside it — the one place the `MicStatus::Failed` reason is shown in full, with a Retry button.
-- `crates/harmonicon-menu/src/menu/pages/options/mod.rs` (506) — The Options page: audio volume sliders, the microphone and pitch-detection pickers, display toggles, and "My instruments" (`instruments`).
+- `crates/harmonicon-menu/src/menu/pages/options/mod.rs` (512) — The Options page: audio volume sliders, the microphone and pitch-detection pickers, display toggles, and "My instruments" (`instruments`).
 - `crates/harmonicon-menu/src/menu/pages/options/sliders.rs` (227) — The music / metronome volume sliders and the input-latency slider, plus the systems that mirror `AudioSettings` back onto their fills.
-- `crates/harmonicon-menu/src/menu/pages/options/zoom.rs` (131) — The UI zoom slider: `UiScale` as a percentage, with the track kept in step when the scale changes from the keyboard shortcut instead.
+- `crates/harmonicon-menu/src/menu/pages/options/zoom.rs` (203) — The UI zoom slider: `UiScale` as a percentage.
 - `crates/harmonicon-menu/src/menu/pages/play.rs` (91) — The Play menu: choose Play Song, Create Song, Jam Session, Note Trainer, Lessons, or the Tuner — all on the instrument chosen on Select Instrument.
 - `crates/harmonicon-menu/src/menu/pages/theme_picker.rs` (128) — Live appearance selection with palette swatches.
-- `crates/harmonicon-menu/src/menu/pages/tuner.rs` (1229) — Guided, microphone-driven tuning for the instrument chosen on Select Instrument.
-- `crates/harmonicon-menu/src/menu/pages/tutorial.rs` (561) — Guided tour of menu pages and selected live screens, driven by timed state changes.
+- `crates/harmonicon-menu/src/menu/pages/tuner.rs` (1235) — Guided, microphone-driven tuning for the instrument chosen on Select Instrument.
+- `crates/harmonicon-menu/src/menu/pages/tutorial.rs` (599) — Guided tour of menu pages and selected live screens, driven by timed state changes.
 - `crates/harmonicon-menu/src/menu/pages/welcome.rs` (102) — First-launch steps for microphone setup, the guided tour, and lessons.
-- `crates/harmonicon-menu/src/menu/routing.rs` (372) — The menu's own sub-state (`MenuPage`) and the systems that route between pages: `route_menu_entry` (deciding which page `AppState::Menu` lands on), `…
+- `crates/harmonicon-menu/src/menu/routing.rs` (401) — The menu's own sub-state (`MenuPage`) and the systems that route between pages: `route_menu_entry` (deciding which page `AppState::Menu` lands on), `…
 - `crates/harmonicon-menu/src/menu/scene.rs` (252) — Shared menu scene helpers: the full-screen root container every page spawns into (with its canvas color), the shared button helper, and the `MenuRoot…
 
 ### harmonicon-packs
 
-- `crates/harmonicon-packs/src/git.rs` (634) — Fetching packs: a depth-1 clone into a staging directory, checked and then swapped into place, plus a remote-head query that downloads no objects.
+- `crates/harmonicon-packs/src/git.rs` (644) — Fetching packs: a depth-1 clone into a staging directory, checked and then swapped into place, plus a remote-head query that downloads no objects.
 - `crates/harmonicon-packs/src/lib.rs` (16) — Lessons and songs as git repositories: the `pack.json` format and its compatibility rules, which repositories are configured and installed, and the s…
 - `crates/harmonicon-packs/src/pack.rs` (264) — `pack.json`: the file at a content repository's root that says what the repository is and which engine it needs.
 - `crates/harmonicon-packs/src/repo.rs` (253) — Where a pack comes from (`RepoSpec`) and what is installed (`Installed`).
@@ -372,7 +372,7 @@ Open work: `PLAN.md` (ordered), `TODO.md`, `ROADMAP.md`. Designs: `docs/*_plan.m
 - `crates/harmonicon-platform/src/localization/packs.rs` (261) — Translations shipped inside lesson and song packs.
 - `crates/harmonicon-platform/src/paths.rs` (173) — Where this game keeps the files it writes.
 - `crates/harmonicon-platform/src/responsive.rs` (90) — Shared "is the window small enough to need a compact layout" signal — `CompactLayout`, read by Play 2D and the Song Editor to decide which of two lay…
-- `crates/harmonicon-platform/src/settings.rs` (901) — Persisted player settings (audio levels, chosen note theme).
+- `crates/harmonicon-platform/src/settings.rs` (921) — Persisted player settings (audio levels, chosen note theme).
 - `crates/harmonicon-platform/src/song_library.rs` (108) — Persistent song exclusions, scoped to their asset source and song folder.
 - `crates/harmonicon-platform/src/theme.rs` (600) — The two built-in palettes and shared UI colors.
 
@@ -398,8 +398,8 @@ Open work: `PLAN.md` (ordered), `TODO.md`, `ROADMAP.md`. Designs: `docs/*_plan.m
 - `crates/harmonicon-song/src/lessons/validate.rs` (479) — Checks a lesson pack the way the game will read it.
 - `crates/harmonicon-song/src/lib.rs` (12) — Playable content: the chart/manifest asset pipeline (`song`) and the curriculum built on top of it (`lessons`).
 - `crates/harmonicon-song/src/song/loader.rs` (514) — (no `//!` header)
-- `crates/harmonicon-song/src/song/mod.rs` (161) — (no `//!` header)
-- `crates/harmonicon-song/src/song/score_song.rs` (154) — Playing a score file directly, without authoring a chart first.
+- `crates/harmonicon-song/src/song/mod.rs` (168) — (no `//!` header)
+- `crates/harmonicon-song/src/song/score_song.rs` (164) — Playing a score file directly, without authoring a chart first.
 - `crates/harmonicon-song/src/song/validate.rs` (209) — Checks a song pack's content the way the game will read it, so a broken chart is caught in the pack's CI rather than when a player picks it.
 
 ### harmonicon-ui
@@ -410,9 +410,9 @@ Open work: `PLAN.md` (ordered), `TODO.md`, `ROADMAP.md`. Designs: `docs/*_plan.m
 - `crates/harmonicon-ui/src/dialogs/checkbox.rs` (123) — Reusable labelled checkbox: a small box (checkmark shown while checked) plus a label, wired to `bevy_ui_widgets`' headless `Checkbox`.
 - `crates/harmonicon-ui/src/dialogs/circle_of_fifths.rs` (186) — A circle-of-fifths diagram: the 12 keys arranged so each neighbor is a perfect fifth away, with a reference harmonica key and its available `harmonic…
 - `crates/harmonicon-ui/src/dialogs/combobox.rs` (614) — Reusable combobox: a labelled toggle button showing the current selection, which opens an overlay list of choices above the rest of the page when cli…
-- `crates/harmonicon-ui/src/dialogs/confirm_dialog.rs` (208) — Reusable "are you sure?" Yes/No modal, decoupled from its callers via messages the same way `dialogs::file_dialog` is.
+- `crates/harmonicon-ui/src/dialogs/confirm_dialog.rs` (320) — Reusable "are you sure?" Yes/No modal, decoupled from its callers via messages the same way `dialogs::file_dialog` is.
 - `crates/harmonicon-ui/src/dialogs/drawer.rs` (169) — A collapsible panel whose open/closed state lives on the panel itself.
-- `crates/harmonicon-ui/src/dialogs/file_dialog.rs` (744) — Reusable in-app dialogs.
+- `crates/harmonicon-ui/src/dialogs/file_dialog.rs` (745) — Reusable in-app dialogs.
 - `crates/harmonicon-ui/src/dialogs/font_fallback.rs` (430) — Glyph fallback for the small set of symbols the bundled `FreeSans.otf` doesn't cover (emoji-range icons and a couple of dingbats used as button icons…
 - `crates/harmonicon-ui/src/dialogs/form_map.rs` (65) — Reusable map of named song sections such as A–A–B–A.
 - `crates/harmonicon-ui/src/dialogs/keyboard_nav.rs` (197) — Keyboard focus navigation: registers `bevy_input_focus`'s Tab/Shift+Tab cycling (not part of `DefaultPlugins`, unlike `InputFocusPlugin`/ `InputDispa…
@@ -427,10 +427,12 @@ Open work: `PLAN.md` (ordered), `TODO.md`, `ROADMAP.md`. Designs: `docs/*_plan.m
 - `crates/harmonicon-ui/src/dialogs/text_input.rs` (296) — Minimal numeric, single-line, and multiline text boxes.
 - `crates/harmonicon-ui/src/dialogs/tooltip.rs` (237) — A hover tooltip.
 - `crates/harmonicon-ui/src/dialogs/twelve_bar_grid.rs` (134) — Reusable 12-bar blues grid presentation.
-- `crates/harmonicon-ui/src/dialogs/ui_scale.rs` (8) — (no `//!` header)
+- `crates/harmonicon-ui/src/dialogs/ui_scale.rs` (117) — Bounds on the UI zoom (`UiScale`), and the plugin that keeps the live value inside them.
 - `crates/harmonicon-ui/src/lib.rs` (13) — Reusable presentation with no gameplay knowledge: the widget library (`dialogs` — buttons, comboboxes, file/confirm dialogs, page chrome), the SMuFL…
+- `crates/harmonicon-ui/src/music_score/bar_map.rs` (136) — Where the staff's bar lines fall, and how a note is tied across them.
 - `crates/harmonicon-ui/src/music_score/full_score.rs` (202) — The paused full score: the whole song's notation laid out at once, which unlike the live staff never follows the playhead (its parent viewport scroll…
 - `crates/harmonicon-ui/src/music_score/key_signature.rs` (102) — A fixed key-signature strip, shared by live scores and the paused full score.
+- `crates/harmonicon-ui/src/music_score/meter.rs` (110) — The staff's meter, and the one place a time-signature string is read.
 - `crates/harmonicon-ui/src/music_score/meter_map.rs` (421) — Where the bars fall when the meter changes mid-piece.
 - `crates/harmonicon-ui/src/music_score/mod.rs` (1290) — A scrolling music-notation staff, rendered with the Bravura SMuFL font — shared by the Song Editor and Play 2D, both of which spawn `spawn_music_scor…
 - `crates/harmonicon-ui/src/music_score/notation.rs` (1633) — The staff's decisions, with no Bevy in them: which clef the music wants, where a pitch sits on that clef, which notehead a duration takes, where bar…

@@ -56,6 +56,7 @@ pub(super) fn request_new(
         confirm.write(OpenConfirmDialog {
             purpose: REPLACE_DOCUMENT,
             message: loc.msg("editor-new-replace-warning").to_string(),
+            auto_decline_secs: None,
         });
     } else {
         finish(kind, commands);

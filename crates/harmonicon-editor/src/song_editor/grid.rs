@@ -863,7 +863,7 @@ pub(super) fn spawn_note(
                 let hole_count = state.row_count();
                 // `PointerDrag::distance` is raw window-pixel motion, but
                 // `TICK_W`/`ROW_H` are logical sizes that `UiScale` (the
-                // arrow-key UI zoom, `dialogs::ui_scale`) multiplies up for
+                // Options page's zoom slider) multiplies up for
                 // display — without dividing it back out here, dragging a
                 // note moves it by the wrong number of ticks/holes at any
                 // zoom level other than 1x.

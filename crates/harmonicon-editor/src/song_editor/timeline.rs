@@ -150,7 +150,11 @@ pub(super) fn request_confirm(
     let message = loc
         .msg_args(key, &[("from", describe_tick(start, &map)), ("to", describe_tick(end, &map))])
         .to_string();
-    open.write(OpenConfirmDialog { purpose: TIMELINE_CONFIRM_PURPOSE, message });
+    open.write(OpenConfirmDialog {
+        purpose: TIMELINE_CONFIRM_PURPOSE,
+        message,
+        auto_decline_secs: None,
+    });
 }
 
 // ── Observers ─────────────────────────────────────────────────────────────────

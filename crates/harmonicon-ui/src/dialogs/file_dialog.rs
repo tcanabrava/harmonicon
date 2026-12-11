@@ -407,6 +407,7 @@ fn confirm_save(
                 message: String::from(
                     loc.msg_args("dialog-overwrite", &[("path", path.display().to_string())]),
                 ),
+                auto_decline_secs: None,
             });
             dialog.pending_overwrite = Some(path);
             for root in roots {
