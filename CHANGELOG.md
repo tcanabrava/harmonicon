@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.0.19 — 2026-12-12
+
+- Snap the zoom slider to marked levels
+- Cap UI zoom and ask to keep each change
+- Update Flatpak to Freedesktop SDK 26.08
+- Retry Flatpak SDK downloads without static deltas
+
 ## v0.0.18 — 2026-12-04
 
 - Initialize the AWS-LC provider once

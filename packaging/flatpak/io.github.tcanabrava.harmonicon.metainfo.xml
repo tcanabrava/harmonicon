@@ -48,6 +48,7 @@
   </recommends>
 
   <releases>
+    <release version="0.0.19" date="2026-12-12" />
     <release version="0.0.18" date="2026-12-04" />
     <release version="0.0.17" date="2026-11-24" />
     <release version="0.0.16" date="2026-11-23" />
