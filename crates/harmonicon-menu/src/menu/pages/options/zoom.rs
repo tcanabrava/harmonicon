@@ -10,8 +10,8 @@
 
 use super::*;
 
-use harmonicon_ui::dialogs::confirm_dialog::{ConfirmChosen, DialogId, OpenConfirmDialog};
 use bevy::ui_widgets::SliderDragState;
+use harmonicon_ui::dialogs::confirm_dialog::{ConfirmChosen, DialogId, OpenConfirmDialog};
 use harmonicon_ui::dialogs::slider_marks::{SliderMark, SliderMarks, spawn_slider_marks};
 use harmonicon_ui::dialogs::ui_scale::{
     MIN_SCALE, UiScaleLimit, ZOOM_LEVELS, levels_up_to, nearest_level,

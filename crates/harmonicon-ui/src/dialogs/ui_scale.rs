@@ -31,7 +31,9 @@ const LEVEL_EPSILON: f32 = 1e-3;
 /// The levels allowed up to and including `limit`; always at least
 /// [`MIN_SCALE`].
 pub fn levels_up_to(limit: f32) -> impl Iterator<Item = f32> {
-    ZOOM_LEVELS.into_iter().filter(move |&level| level == MIN_SCALE || level <= limit + LEVEL_EPSILON)
+    ZOOM_LEVELS
+        .into_iter()
+        .filter(move |&level| level == MIN_SCALE || level <= limit + LEVEL_EPSILON)
 }
 
 /// The allowed level (up to `limit`) nearest to `scale`.
