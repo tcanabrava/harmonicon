@@ -15,6 +15,7 @@ pub mod phrase_looper;
 pub mod piano_keys;
 pub mod rhythm_pattern;
 pub mod scroll_area;
+pub mod slider_marks;
 pub mod tab_bar;
 pub mod text_input;
 pub mod tooltip;

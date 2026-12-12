@@ -29,6 +29,14 @@ fn zoom_fraction_is_empty_when_the_window_allows_no_zoom() {
     assert_eq!(zoom_fraction(MIN_SCALE, MIN_SCALE), 0.0);
 }
 
+#[test]
+fn zoom_marks_cover_the_allowed_levels_end_to_end() {
+    let loc = Localization::default();
+    let fractions: Vec<f32> = zoom_marks(&loc, 1.5).iter().map(|m| m.fraction).collect();
+    assert_eq!(fractions, vec![0.0, 0.5, 1.0]);
+    assert_eq!(zoom_marks(&loc, 2.0).len(), 5);
+}
+
 fn zoom_confirm_app(answer: bool) -> App {
     use harmonicon_ui::dialogs::confirm_dialog::{ConfirmChosen, DialogId};
     let mut app = App::new();

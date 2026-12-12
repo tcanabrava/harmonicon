@@ -1,15 +1,31 @@
 // SPDX-License-Identifier: MIT
 
-//! The UI zoom slider: `UiScale` as a percentage. The slider only reaches
-//! as far as `dialogs::ui_scale::UiScaleLimit` allows for the current
-//! window, and every committed change asks "keep this zoom?" with a
+//! The UI zoom slider: `UiScale` as a percentage, snapping to
+//! `dialogs::ui_scale::ZOOM_LEVELS` with a labelled mark under the track
+//! for each. The slider only reaches as far as
+//! `dialogs::ui_scale::UiScaleLimit` allows for the current window, and
+//! every committed change asks "keep this zoom?" with a
 //! countdown that puts the old zoom back if nobody answers — so a zoom that
 //! hides the dialog's own buttons still undoes itself.
 
 use super::*;
 
 use harmonicon_ui::dialogs::confirm_dialog::{ConfirmChosen, DialogId, OpenConfirmDialog};
-use harmonicon_ui::dialogs::ui_scale::{MIN_SCALE, UiScaleLimit};
+use bevy::ui_widgets::SliderDragState;
+use harmonicon_ui::dialogs::slider_marks::{SliderMark, SliderMarks, spawn_slider_marks};
+use harmonicon_ui::dialogs::ui_scale::{
+    MIN_SCALE, UiScaleLimit, ZOOM_LEVELS, levels_up_to, nearest_level,
+};
+
+/// Colour of the level marks, matching the value readout beside the track.
+const MARK_COLOR: Color = Color::srgb(0.6, 0.6, 0.7);
+
+/// Width of the zoom track and its marks strip.
+const ZOOM_TRACK_WIDTH: f32 = 220.0;
+
+/// Holds the zoom track and its marks strip, one above the other.
+#[derive(Component, Default, Clone)]
+pub(super) struct ZoomSliderColumn;
 
 /// The keep-zoom dialog's id.
 const ZOOM_CONFIRM: DialogId = DialogId("options-zoom");
@@ -67,7 +83,7 @@ pub(super) fn set_zoom(
     mut confirm: MessageWriter<OpenConfirmDialog>,
     loc: Res<Localization>,
 ) {
-    let value = ev.value.clamp(MIN_SCALE, limit.0);
+    let value = nearest_level(ev.value, limit.0);
     if !ev.is_final || ui_scale.0 == value {
         return;
     }
@@ -112,13 +128,45 @@ pub(super) fn spawn_zoom_slider(
     let row = spawn_slider_row(commands, parent, &label, &tooltip);
     let frac = zoom_fraction(scale, max_scale);
 
+    let column = commands
+        .spawn_scene(bsn! {
+            Node {
+                width: {Val::Px(ZOOM_TRACK_WIDTH)},
+                flex_direction: {FlexDirection::Column},
+                row_gap: {Val::Px(3.0)},
+                // Space above the track to balance the marks below it, so
+                // the track stays level with the row's label.
+                padding: {UiRect::top(Val::Px(25.0))},
+            }
+            ZoomSliderColumn
+        })
+        .id();
+    commands.entity(row).add_child(column);
+
     let track = commands
         .spawn_scene(zoom_slider_scene(scale, frac))
-        .insert((SliderRange::new(MIN_SCALE, max_scale), SliderStep(0.05)))
+        .insert((SliderRange::new(MIN_SCALE, max_scale), SliderStep(level_step())))
         .id();
-    commands.entity(row).add_child(track);
+    commands.entity(column).add_child(track);
+    spawn_slider_marks(commands, column, &zoom_marks(loc, max_scale), MARK_COLOR);
 
     spawn_slider_value_label(commands, row, zoom_label_text(loc, scale), ZoomLabel);
+}
+
+/// The keyboard step: one level. The levels are evenly spaced, so stepping
+/// from a level always lands on the next one.
+fn level_step() -> f32 {
+    ZOOM_LEVELS[1] - ZOOM_LEVELS[0]
+}
+
+/// One mark per level the window allows, captioned with its percentage.
+pub(super) fn zoom_marks(loc: &Localization, max_scale: f32) -> Vec<SliderMark> {
+    levels_up_to(max_scale)
+        .map(|level| SliderMark {
+            fraction: zoom_fraction(level, max_scale),
+            label: zoom_label_text(loc, level),
+        })
+        .collect()
 }
 
 /// The zoom slider track: a `bsn!` `Slider` + fill, wired to [`set_zoom`].
@@ -127,7 +175,7 @@ pub(super) fn zoom_slider_scene(value: f32, frac: f32) -> impl Scene {
         Slider { track_click: {TrackClick::Snap} }
         TabIndex(0)
         SliderValue({value})
-        Node { width: {Val::Px(220.0)}, height: {Val::Px(14.0)} }
+        Node { width: {Val::Percent(100.0)}, height: {Val::Px(14.0)} }
         BackgroundColor({TRACK_BG})
         ZoomSlider
         on(set_zoom)
@@ -154,13 +202,16 @@ pub(super) fn update_zoom_slider_visuals(
     if !value.is_changed() && !loc.is_changed() && !limit.is_changed() {
         return;
     }
+    // The fill and readout jump between levels while dragging, previewing
+    // the level a release will pick.
+    let level = nearest_level(value.0, limit.0);
     for mut node in &mut fills {
-        let width = Val::Percent(zoom_fraction(value.0, limit.0) * 100.0);
+        let width = Val::Percent(zoom_fraction(level, limit.0) * 100.0);
         if node.width != width {
             node.width = width;
         }
     }
-    let label = zoom_label_text(&loc, value.0);
+    let label = zoom_label_text(&loc, level);
     for mut text in &mut labels {
         if text.0 != label {
             text.0.clone_from(&label);
@@ -191,13 +242,41 @@ pub(super) fn sync_zoom_slider_from_ui_scale(
 /// `SliderRange` is immutable and replaced via `insert`.
 pub(super) fn sync_zoom_slider_range(
     limit: Res<UiScaleLimit>,
+    loc: Res<Localization>,
     sliders: Query<Entity, With<ZoomSlider>>,
+    columns: Query<(Entity, &Children), With<ZoomSliderColumn>>,
+    strips: Query<(), With<SliderMarks>>,
     mut commands: Commands,
 ) {
-    if !limit.is_changed() {
+    if !limit.is_changed() && !loc.is_changed() {
         return;
     }
     for entity in &sliders {
         commands.entity(entity).insert(SliderRange::new(MIN_SCALE, limit.0));
+    }
+    for (column, children) in &columns {
+        for child in children.iter().filter(|c| strips.contains(*c)) {
+            commands.entity(child).despawn();
+        }
+        spawn_slider_marks(&mut commands, column, &zoom_marks(&loc, limit.0), MARK_COLOR);
+    }
+}
+
+/// Settles a released slider onto the nearest level. A drag moves the
+/// slider continuously (Bevy's slider rounds only to decimal places), so
+/// without this it would rest between two marks after a release.
+pub(super) fn snap_zoom_slider_to_level(
+    limit: Res<UiScaleLimit>,
+    sliders: Query<(Entity, &SliderValue, Option<&SliderDragState>), With<ZoomSlider>>,
+    mut commands: Commands,
+) {
+    for (entity, value, drag) in &sliders {
+        if drag.is_some_and(|d| d.dragging) {
+            continue;
+        }
+        let level = nearest_level(value.0, limit.0);
+        if value.0 != level {
+            commands.entity(entity).insert(SliderValue(level));
+        }
     }
 }

@@ -69,6 +69,7 @@ impl Plugin for OptionsPlugin {
                     update_zoom_slider_visuals,
                     sync_zoom_slider_from_ui_scale,
                     sync_zoom_slider_range,
+                    snap_zoom_slider_to_level,
                 )
                     .run_if(in_state(MenuPage::Options)),
             )

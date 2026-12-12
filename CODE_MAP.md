@@ -337,9 +337,9 @@ Open work: `PLAN.md` (ordered), `TODO.md`, `ROADMAP.md`. Designs: `docs/*_plan.m
 - `crates/harmonicon-menu/src/menu/pages/mod.rs` (27) — One file per top-level menu page.
 - `crates/harmonicon-menu/src/menu/pages/options/instruments.rs` (331) — The Options page's "My instruments" section: the guitar's tuning and capo, the flute's foot joint and how a flute part is drawn, the singer's voice t…
 - `crates/harmonicon-menu/src/menu/pages/options/microphone.rs` (297) — The microphone picker and the status banner beside it — the one place the `MicStatus::Failed` reason is shown in full, with a Retry button.
-- `crates/harmonicon-menu/src/menu/pages/options/mod.rs` (512) — The Options page: audio volume sliders, the microphone and pitch-detection pickers, display toggles, and "My instruments" (`instruments`).
+- `crates/harmonicon-menu/src/menu/pages/options/mod.rs` (513) — The Options page: audio volume sliders, the microphone and pitch-detection pickers, display toggles, and "My instruments" (`instruments`).
 - `crates/harmonicon-menu/src/menu/pages/options/sliders.rs` (227) — The music / metronome volume sliders and the input-latency slider, plus the systems that mirror `AudioSettings` back onto their fills.
-- `crates/harmonicon-menu/src/menu/pages/options/zoom.rs` (203) — The UI zoom slider: `UiScale` as a percentage.
+- `crates/harmonicon-menu/src/menu/pages/options/zoom.rs` (282) — The UI zoom slider: `UiScale` as a percentage, snapping to `dialogs::ui_scale::ZOOM_LEVELS` with a labelled mark under the track for each.
 - `crates/harmonicon-menu/src/menu/pages/play.rs` (91) — The Play menu: choose Play Song, Create Song, Jam Session, Note Trainer, Lessons, or the Tuner — all on the instrument chosen on Select Instrument.
 - `crates/harmonicon-menu/src/menu/pages/theme_picker.rs` (128) — Live appearance selection with palette swatches.
 - `crates/harmonicon-menu/src/menu/pages/tuner.rs` (1235) — Guided, microphone-driven tuning for the instrument chosen on Select Instrument.
@@ -417,7 +417,7 @@ Open work: `PLAN.md` (ordered), `TODO.md`, `ROADMAP.md`. Designs: `docs/*_plan.m
 - `crates/harmonicon-ui/src/dialogs/form_map.rs` (65) — Reusable map of named song sections such as A–A–B–A.
 - `crates/harmonicon-ui/src/dialogs/keyboard_nav.rs` (197) — Keyboard focus navigation: registers `bevy_input_focus`'s Tab/Shift+Tab cycling (not part of `DefaultPlugins`, unlike `InputFocusPlugin`/ `InputDispa…
 - `crates/harmonicon-ui/src/dialogs/metronome.rs` (136) — Clock-independent metronome state shared by gameplay, editors, and lesson widgets.
-- `crates/harmonicon-ui/src/dialogs/mod.rs` (22) — (no `//!` header)
+- `crates/harmonicon-ui/src/dialogs/mod.rs` (23) — (no `//!` header)
 - `crates/harmonicon-ui/src/dialogs/page_chrome.rs` (81) — Shared full-screen page chrome: the header row (title/subtitle on the left, a Back control on the right) that every menu page and every full-screen n…
 - `crates/harmonicon-ui/src/dialogs/phrase_looper.rs` (148) — Reusable A/B phrase strip and its caller-driven loop clock.
 - `crates/harmonicon-ui/src/dialogs/piano_keys.rs` (230) — A drawn piano keyboard, shared by every view of one: the play highway's piano roll, the Song Editor's, the Note Trainer.
@@ -427,7 +427,7 @@ Open work: `PLAN.md` (ordered), `TODO.md`, `ROADMAP.md`. Designs: `docs/*_plan.m
 - `crates/harmonicon-ui/src/dialogs/text_input.rs` (296) — Minimal numeric, single-line, and multiline text boxes.
 - `crates/harmonicon-ui/src/dialogs/tooltip.rs` (237) — A hover tooltip.
 - `crates/harmonicon-ui/src/dialogs/twelve_bar_grid.rs` (134) — Reusable 12-bar blues grid presentation.
-- `crates/harmonicon-ui/src/dialogs/ui_scale.rs` (117) — Bounds on the UI zoom (`UiScale`), and the plugin that keeps the live value inside them.
+- `crates/harmonicon-ui/src/dialogs/ui_scale.rs` (171) — The UI zoom (`UiScale`): its fixed `ZOOM_LEVELS`, their bounds, and the plugin that keeps the live value on one of them.
 - `crates/harmonicon-ui/src/lib.rs` (13) — Reusable presentation with no gameplay knowledge: the widget library (`dialogs` — buttons, comboboxes, file/confirm dialogs, page chrome), the SMuFL…
 - `crates/harmonicon-ui/src/music_score/bar_map.rs` (136) — Where the staff's bar lines fall, and how a note is tied across them.
 - `crates/harmonicon-ui/src/music_score/full_score.rs` (202) — The paused full score: the whole song's notation laid out at once, which unlike the live staff never follows the playhead (its parent viewport scroll…
