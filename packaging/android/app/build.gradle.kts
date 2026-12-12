@@ -84,8 +84,8 @@ android {
         applicationId = "io.github.tcanabrava.harmonicon"
         minSdk = minSdkVersion
         targetSdk = 35
-        versionCode = 19
-        versionName = "0.0.19"
+        versionCode = 20
+        versionName = "0.0.20"
         ndk { abiFilters.addAll(abis) }
     }
 

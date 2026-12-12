@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.0.20 — 2026-12-12
+
+- Cargo fmt and cargo update
+
 ## v0.0.19 — 2026-12-12
 
 - Snap the zoom slider to marked levels
